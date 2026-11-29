@@ -195,6 +195,15 @@
     <string name="volume_steps_default">デフォルト</string>
     <string name="pref_skip_hidden_apps_auth_title">非表示アプトを直接ロック解除</string>
     <string name="pref_skip_hidden_apps_auth_summary">指紋やパスコードを要求せずに非表示アプリドロワーを開く</string>
+    <string name="icon_pack_apps_title">非モノクロアイコン</string>
+    <string name="icon_pack_apps_summary">選んだアプリは元のアイコンを維持し、それ以外はモノクロになります。</string>
+    <string name="icon_pack_monochrome_requirement">モノクロアイコンなし</string>
+    <string name="icon_pack_select_all">すべて選択</string>
+    <string name="icon_pack_deselect_all">すべて選択解除</string>
+    <string name="icon_pack_filter_native">不要なものを非表示</string>
+    <string name="icon_pack_preview">モノクロアイコンを表示</string>
+    <string name="icon_pack_preview_off">元のアイコンに戻す</string>
+    <string name="icon_pack_load_error">アプリ一覧を読み込めませんでした</string>
 
     <string name="pref_hide_statusbar_icons">さらにステータスバーアイコンを非表示</string>
     <string name="pref_hide_statusbar_icons_desc">リアルタイムで非表示にするステータスバーアイコンを選択します。</string>

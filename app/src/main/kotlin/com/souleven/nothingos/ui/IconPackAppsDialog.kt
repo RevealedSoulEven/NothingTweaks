@@ -9,12 +9,8 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Process
-import android.view.Gravity
-import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
-import android.widget.PopupWindow
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -30,7 +26,6 @@ import com.souleven.nothingos.R
 import com.souleven.nothingos.hooks.IconPackScope
 import com.souleven.nothingos.hooks.RemotePreferenceProvider
 import java.text.Collator
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,18 +40,18 @@ internal class IconPackAppsDialog : DialogFragment() {
 
         val context = requireContext()
         val listPrefs = context.getSharedPreferences(PREFS_LIST_UI, Context.MODE_PRIVATE)
-        var enabledFirst = listPrefs.getBoolean(KEY_ENABLED_FIRST, false)
         var filterNative = listPrefs.getBoolean(KEY_FILTER_NATIVE, false)
         var iconPackInstalled = IconPackScope.isNothingIconInstalled(context.packageManager)
         val prefs = RemotePreferenceProvider.getDeviceProtectedPrefs(context)
         val currentScope = IconPackScope.read { key, default -> prefs.getString(key, default) ?: default }
         val view = layoutInflater.inflate(R.layout.dialog_icon_pack_apps, null)
         val toolbar = view.findViewById<MaterialToolbar>(R.id.icon_pack_apps_toolbar)
-        val previewButton = toolbar.menu.findItem(R.id.icon_pack_preview).actionView!!
         val search = view.findViewById<TextInputEditText>(R.id.search_edit_text)
         val recycler = view.findViewById<RecyclerView>(R.id.apps_recycler_view)
         val empty = view.findViewById<TextView>(R.id.no_apps_found)
         val progress = view.findViewById<View>(R.id.apps_loading)
+        val listContainer = view.findViewById<View>(R.id.apps_list_container)
+        listContainer.applyAppPickerListHeight(requireActivity())
         val collator = Collator.getInstance(resources.configuration.locales[0])
         val nameOrder = compareBy<AppItem, String>(collator) { it.label }.thenBy { it.packageName }
         var apps = emptyList<AppItem>()
@@ -69,22 +64,21 @@ internal class IconPackAppsDialog : DialogFragment() {
             empty.setText(if (loadFailed) R.string.icon_pack_load_error else R.string.no_apps_found)
         }
 
-        fun updateApps(resort: Boolean = false) {
-            apps = buildIconPackRows(
-                apps, pendingExclusions.orEmpty(), iconPackInstalled, enabledFirst,
-                nameOrder.takeIf { resort }
+        fun updateApps() {
+            apps = buildIconPackRows(apps, pendingExclusions.orEmpty(), iconPackInstalled)
+            adapter.updateApps(
+                if (filterNative) apps.filter { it.monochrome != MonochromeState.REQUIRES_ICON_PACK } else apps
             )
-            adapter.updateApps(if (filterNative) apps.filter { it.nativeMonochromeIcon == null } else apps)
             updateEmptyState()
         }
 
-        fun updateAvailableApps(resort: Boolean = false) {
+        fun updateAvailableApps() {
             editablePackages = apps.asSequence()
                 .filter { it.canUseMonochrome(iconPackInstalled) }
                 .map { it.packageName }
                 .toSet()
             toolbar.menu.setGroupEnabled(R.id.icon_pack_bulk_actions, editablePackages.isNotEmpty())
-            updateApps(resort)
+            updateApps()
         }
 
         adapter = AppPickerAdapter(emptyList()) { app ->
@@ -101,57 +95,39 @@ internal class IconPackAppsDialog : DialogFragment() {
             updateEmptyState()
         }
 
-        var tip: PopupWindow? = null
-        fun showPreviewTip() {
-            tip?.dismiss()
-            tip = showPreviewHelp(previewButton)
-        }
-        val restoreIcons = Runnable { adapter.setMonochromePreview(false) }
-        stopPreview = {
-            previewButton.removeCallbacks(restoreIcons)
-            restoreIcons.run()
-            tip?.dismiss()
-        }
-        previewButton.setOnClickListener { showPreviewTip() }
-        previewButton.setOnLongClickListener { button ->
-            tip?.dismiss()
-            button.removeCallbacks(restoreIcons)
-            adapter.setMonochromePreview(true)
-            if (!button.isPressed) button.postDelayed(restoreIcons, 1800)
-            true
-        }
-        previewButton.setOnTouchListener { button, event ->
-            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-                button.removeCallbacks(restoreIcons)
-                restoreIcons.run()
+        var previewOn = false
+        fun setupPreview(button: View) {
+            val image = button as? ImageButton
+            fun applyPreview() {
+                adapter.setMonochromePreview(previewOn)
+                image?.setImageResource(
+                    if (previewOn) R.drawable.ic_icon_pack_preview else R.drawable.ic_icon_pack_preview_off
+                )
+                button.contentDescription = context.getString(
+                    if (previewOn) R.string.icon_pack_preview_off else R.string.icon_pack_preview
+                )
             }
-            false
-        }
-        previewButton.setOnKeyListener { button, _, event ->
-            if (event.action == KeyEvent.ACTION_UP) {
-                button.removeCallbacks(restoreIcons)
-                restoreIcons.run()
+            stopPreview = {
+                if (previewOn) {
+                    previewOn = false
+                    applyPreview()
+                }
             }
-            false
+            button.setOnClickListener {
+                previewOn = !previewOn
+                applyPreview()
+            }
         }
 
         toolbar.menu.findItem(R.id.icon_pack_filter_native).isChecked = filterNative
-        toolbar.menu.findItem(if (enabledFirst) R.id.icon_pack_sort_enabled else R.id.icon_pack_sort_name).isChecked = true
         toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                R.id.icon_pack_select_all -> pendingExclusions?.removeAll(editablePackages)
-                R.id.icon_pack_deselect_all -> pendingExclusions?.addAll(editablePackages)
+                R.id.icon_pack_select_all -> pendingExclusions?.addAll(editablePackages)
+                R.id.icon_pack_deselect_all -> pendingExclusions?.removeAll(editablePackages)
                 R.id.icon_pack_filter_native -> {
                     filterNative = !filterNative
                     item.isChecked = filterNative
                     listPrefs.edit().putBoolean(KEY_FILTER_NATIVE, filterNative).apply()
-                }
-                R.id.icon_pack_sort_name, R.id.icon_pack_sort_enabled -> {
-                    enabledFirst = item.itemId == R.id.icon_pack_sort_enabled
-                    item.isChecked = true
-                    listPrefs.edit().putBoolean(KEY_ENABLED_FIRST, enabledFirst).apply()
-                    updateApps(resort = true)
-                    return@setOnMenuItemClickListener true
                 }
                 else -> return@setOnMenuItemClickListener false
             }
@@ -173,17 +149,18 @@ internal class IconPackAppsDialog : DialogFragment() {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val exclusions = pendingExclusions ?: return@setPositiveButton
-                prefs.edit().putString(IconPackScope.KEY_EXCLUDED_PACKAGES, exclusions.sorted().joinToString("\n")).apply()
+                RemotePreferenceProvider.putPrefString(
+                    context,
+                    IconPackScope.KEY_EXCLUDED_PACKAGES,
+                    IconPackScope.encode(exclusions)
+                )
             }
             .create()
         progress.visibility = View.VISIBLE
         dialog.setOnShowListener {
             dialog.setOnShowListener(null)
-            previewButton.post {
-                if (dialog.isShowing && !listPrefs.getBoolean(KEY_PREVIEW_HELP_SEEN, false)) {
-                    showPreviewTip()
-                    if (tip?.isShowing == true) listPrefs.edit().putBoolean(KEY_PREVIEW_HELP_SEEN, true).apply()
-                }
+            toolbar.post {
+                toolbar.menu.findItem(R.id.icon_pack_preview).actionView?.let { setupPreview(it) }
             }
             val save = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             save.isEnabled = false
@@ -191,13 +168,13 @@ internal class IconPackAppsDialog : DialogFragment() {
                 val result = withContext(Dispatchers.IO) { runCatching { loadApps(context) } }
                 progress.visibility = View.GONE
                 loadFailed = result.isFailure
-                apps = result.getOrDefault(emptyList())
+                apps = result.getOrDefault(emptyList()).sortedWith(nameOrder)
                 if (!loadFailed) {
                     pendingExclusions = pendingExclusions ?: currentScope.excludedPackages.toMutableSet()
                     save.isEnabled = true
                 }
                 iconPackInstalled = IconPackScope.isNothingIconInstalled(context.packageManager)
-                updateAvailableApps(resort = true)
+                updateAvailableApps()
             }
         }
         return dialog
@@ -227,6 +204,7 @@ internal class IconPackAppsDialog : DialogFragment() {
 
     private fun loadApps(context: Context): List<AppItem> {
         val launcherApps = context.getSystemService(LauncherApps::class.java)
+        val iconDensity = context.resources.displayMetrics.densityDpi
         val darkMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
         val backgroundColor = if (darkMode) Color.BLACK else Color.WHITE
@@ -235,10 +213,10 @@ internal class IconPackAppsDialog : DialogFragment() {
             .groupBy { it.componentName.packageName }
             .map { (packageName, activities) ->
                 val first = activities.first()
-                val firstIcon = first.getIcon(0)
+                val firstIcon = first.getIcon(iconDensity)
                 val nativeLayer = (firstIcon as? AdaptiveIconDrawable)?.monochrome
                     ?: activities.asSequence().drop(1)
-                        .mapNotNull { (it.getIcon(0) as? AdaptiveIconDrawable)?.monochrome }
+                        .mapNotNull { (it.getIcon(iconDensity) as? AdaptiveIconDrawable)?.monochrome }
                         .firstOrNull()
                 val nativePreview = nativeLayer?.let { layer ->
                     val foreground = (layer.constantState?.newDrawable(context.resources) ?: layer).mutate()
@@ -249,25 +227,10 @@ internal class IconPackAppsDialog : DialogFragment() {
             }
     }
 
-    private fun showPreviewHelp(anchor: View): PopupWindow {
-        val content = layoutInflater.inflate(R.layout.popup_icon_pack_preview_help, null)
-        val width = (232 * resources.displayMetrics.density).roundToInt()
-        return PopupWindow(content, width, ViewGroup.LayoutParams.WRAP_CONTENT, false).apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            isOutsideTouchable = true
-            setTouchModal(false)
-            elevation = 6 * resources.displayMetrics.density
-            content.setOnClickListener { dismiss() }
-            showAsDropDown(anchor, 0, 0, Gravity.END)
-        }
-    }
-
     companion object {
         private const val STATE_EXCLUSIONS = "exclusions"
         private const val PREFS_LIST_UI = "icon_pack_list_ui"
-        private const val KEY_ENABLED_FIRST = "enabled_first"
         private const val KEY_FILTER_NATIVE = "filter_native"
-        private const val KEY_PREVIEW_HELP_SEEN = "preview_help_seen"
     }
 }
 
@@ -277,19 +240,12 @@ private fun AppItem.canUseMonochrome(iconPackInstalled: Boolean): Boolean =
 internal fun buildIconPackRows(
     apps: List<AppItem>,
     exclusions: Set<String>,
-    iconPackInstalled: Boolean,
-    enabledFirst: Boolean,
-    nameOrder: Comparator<AppItem>?
-): List<AppItem> {
-    val rows = apps.map { app ->
-        val state = when {
-            !app.canUseMonochrome(iconPackInstalled) -> MonochromeState.REQUIRES_ICON_PACK
-            app.packageName in exclusions -> MonochromeState.DISABLED
-            else -> MonochromeState.ENABLED
-        }
-        app.copy(monochrome = state)
+    iconPackInstalled: Boolean
+): List<AppItem> = apps.map { app ->
+    val state = when {
+        !app.canUseMonochrome(iconPackInstalled) -> MonochromeState.REQUIRES_ICON_PACK
+        app.packageName in exclusions -> MonochromeState.DISABLED
+        else -> MonochromeState.ENABLED
     }
-    if (nameOrder == null) return rows
-    val order = if (enabledFirst) compareBy<AppItem> { it.monochrome }.then(nameOrder) else nameOrder
-    return rows.sortedWith(order)
+    app.copy(monochrome = state)
 }

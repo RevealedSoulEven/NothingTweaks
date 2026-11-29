@@ -57,12 +57,14 @@ class IconPackScopeHooks : HookModule {
                 val stateClass = XposedHelpers.findClass("com.android.launcher3.LauncherAppState", loader)
                 val state = XposedHelpers.callStaticMethod(stateClass, "getInstance", app)
                 val model = XposedHelpers.callMethod(state, "getModel")
-                val rebind = try {
-                    model.javaClass.getMethod("rebindCallbacks")
-                } catch (_: NoSuchMethodException) {
-                    model.javaClass.getMethod("forceReload")
-                }
-                rebind.invoke(model)
+                // nos4.x exposes no-arg methods, but nos5.0 adds a non-null String reason parameter
+                val rebind = model.javaClass.methods.firstOrNull {
+                    it.name == "rebindCallbacks" && it.acceptsOptionalReason()
+                } ?: model.javaClass.methods.firstOrNull {
+                    it.name == "forceReload" && it.acceptsOptionalReason()
+                } ?: error("No launcher rebind method")
+                if (rebind.parameterCount == 0) rebind.invoke(model)
+                else rebind.invoke(model, "icon_pack_scope")
             }.onFailure {
                 XposedBridge.log("$TAG Failed to rebind launcher icons: ${it.cause?.message ?: it.message}")
             }
@@ -94,3 +96,7 @@ internal fun findPackageAwareIconMethods(bitmapInfo: Class<*>): List<Method> {
     // Prefer the drawing overload over its convenience wrapper. The icon shape type can vary.
     return candidates.filter { it.parameterCount == 4 }.ifEmpty { candidates }
 }
+
+private fun Method.acceptsOptionalReason(): Boolean =
+    parameterCount == 0 ||
+        (parameterCount == 1 && parameterTypes[0] == String::class.java)

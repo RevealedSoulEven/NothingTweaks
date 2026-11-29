@@ -195,6 +195,15 @@
     <string name="volume_steps_default">Varsayılan</string>
     <string name="pref_skip_hidden_apps_auth_title">Gizli uygulamaların kilidini doğrudan aç</string>
     <string name="pref_skip_hidden_apps_auth_summary">Parmak izi veya şifre istemeden gizli uygulamalar çekmecesini aç</string>
+    <string name="icon_pack_apps_title">Renkli simgeler</string>
+    <string name="icon_pack_apps_summary">Seçtiğiniz uygulamalar özgün simgesini korur, diğerleri tek renkli olur.</string>
+    <string name="icon_pack_monochrome_requirement">Tek renkli simge yok</string>
+    <string name="icon_pack_select_all">Tümünü seç</string>
+    <string name="icon_pack_deselect_all">Seçimi kaldır</string>
+    <string name="icon_pack_filter_native">Gereksizleri gizle</string>
+    <string name="icon_pack_preview">Tek renkli simgeleri göster</string>
+    <string name="icon_pack_preview_off">Özgün simgelere dön</string>
+    <string name="icon_pack_load_error">Uygulama listesi yüklenemedi</string>
 
     <string name="pref_hide_statusbar_icons">Daha fazla durum çubuğu simgesini gizle</string>
     <string name="pref_hide_statusbar_icons_desc">Gerçek zamanlı olarak gizlenecek ek durum çubuğu simgelerini seçin.</string>

@@ -13,5 +13,15 @@
         app:menu="@menu/icon_pack_apps"
         app:title="@string/icon_pack_apps_title" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="4dp"
+        android:text="@string/icon_pack_apps_summary"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
     <include layout="@layout/dialog_app_picker" />
 </LinearLayout>

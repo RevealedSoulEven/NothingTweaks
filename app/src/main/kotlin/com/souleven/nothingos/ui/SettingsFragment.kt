@@ -356,6 +356,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         val searchEdit = dialogView.findViewById<TextInputEditText>(R.id.search_edit_text)
         val recyclerView = dialogView.findViewById<RecyclerView>(R.id.apps_recycler_view)
         val emptyView = dialogView.findViewById<View>(R.id.no_apps_found)
+        dialogView.findViewById<View>(R.id.apps_list_container).applyAppPickerListHeight(activity)
 
         recyclerView.layoutManager = LinearLayoutManager(ctx)
 

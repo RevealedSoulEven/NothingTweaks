@@ -5,4 +5,4 @@
     android:background="?attr/selectableItemBackgroundBorderless"
     android:contentDescription="@string/icon_pack_preview"
     android:padding="12dp"
-    android:src="@drawable/ic_icon_pack_preview" />
+    android:src="@drawable/ic_icon_pack_preview_off" />

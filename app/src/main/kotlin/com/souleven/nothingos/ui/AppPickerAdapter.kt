@@ -1,11 +1,13 @@
 package com.souleven.nothingos.ui
 
+import android.app.Activity
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -88,8 +90,7 @@ internal class AppPickerAdapter(
         private val checkbox = itemView.findViewById<MaterialCheckBox>(R.id.app_selected)
 
         fun bind(app: AppItem) {
-            val showPreview = previewActive && app.monochrome != null &&
-                app.monochrome != MonochromeState.REQUIRES_ICON_PACK
+            val showPreview = previewActive && app.monochrome == MonochromeState.ENABLED
             val preview = if (showPreview) app.nativeMonochromeIcon else null
             iconView.colorFilter = if (showPreview && preview == null) GRAYSCALE_PREVIEW else null
             iconView.setImageDrawable(preview ?: app.icon)
@@ -100,7 +101,8 @@ internal class AppPickerAdapter(
             monochromeRequirement.visibility = if (requiresPack) View.VISIBLE else View.GONE
             checkbox.visibility = if (app.monochrome == null) View.GONE else View.VISIBLE
             checkbox.isEnabled = !requiresPack
-            checkbox.isChecked = app.monochrome == MonochromeState.ENABLED
+            checkbox.isChecked = app.monochrome == MonochromeState.DISABLED ||
+                app.monochrome == MonochromeState.REQUIRES_ICON_PACK
             checkbox.contentDescription = app.label
             if (requiresPack) {
                 itemView.setOnClickListener(null)
@@ -115,5 +117,17 @@ internal class AppPickerAdapter(
 
     private companion object {
         val GRAYSCALE_PREVIEW = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+    }
+}
+
+internal fun View.applyAppPickerListHeight(activity: Activity?) {
+    val metrics = resources.displayMetrics
+    val density = metrics.density
+    val insets = activity?.window?.decorView?.rootWindowInsets
+    val systemBars = insets?.getInsets(WindowInsets.Type.systemBars())?.let { it.top + it.bottom } ?: 0
+    val reserved = (320 * density).toInt() + systemBars
+    layoutParams = layoutParams.apply {
+        height = (metrics.heightPixels - reserved)
+            .coerceIn((200 * density).toInt(), (440 * density).toInt())
     }
 }

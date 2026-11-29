@@ -22,19 +22,4 @@
         android:checkable="true"
         android:title="@string/icon_pack_filter_native"
         app:showAsAction="never" />
-    <item
-        android:title="@string/icon_pack_sort"
-        app:showAsAction="never">
-        <menu>
-            <group android:checkableBehavior="single">
-                <item
-                    android:id="@+id/icon_pack_sort_name"
-                    android:checked="true"
-                    android:title="@string/icon_pack_sort_name" />
-                <item
-                    android:id="@+id/icon_pack_sort_enabled"
-                    android:title="@string/icon_pack_sort_enabled" />
-            </group>
-        </menu>
-    </item>
 </menu>

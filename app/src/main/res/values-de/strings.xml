@@ -195,6 +195,15 @@
     <string name="volume_steps_default">Standard</string>
     <string name="pref_skip_hidden_apps_auth_title">Versteckte Apps direkt entsperren</string>
     <string name="pref_skip_hidden_apps_auth_summary">Versteckte Apps öffnen ohne Fingerabdruck- oder Passcode-Abfrage</string>
+    <string name="icon_pack_apps_title">Nicht-monochrome Symbole</string>
+    <string name="icon_pack_apps_summary">Gewählte Apps behalten ihr Originalsymbol, alle anderen werden monochrom.</string>
+    <string name="icon_pack_monochrome_requirement">Kein monochromes Symbol</string>
+    <string name="icon_pack_select_all">Alle auswählen</string>
+    <string name="icon_pack_deselect_all">Auswahl aufheben</string>
+    <string name="icon_pack_filter_native">Unnötige ausblenden</string>
+    <string name="icon_pack_preview">Monochrome Symbole ansehen</string>
+    <string name="icon_pack_preview_off">Zurück zu den Originalsymbolen</string>
+    <string name="icon_pack_load_error">App-Liste konnte nicht geladen werden</string>
 
     <string name="pref_hide_statusbar_icons">Weitere Statusleisten-Symbole ausblenden</string>
     <string name="pref_hide_statusbar_icons_desc">Wählen Sie weitere Statusleisten-Symbole aus, die in Echtzeit ausgeblendet werden sollen.</string>

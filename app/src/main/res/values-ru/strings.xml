@@ -195,6 +195,15 @@
     <string name="volume_steps_default">По умолчанию</string>
     <string name="pref_skip_hidden_apps_auth_title">Разблокировать скрытые приложения напрямую</string>
     <string name="pref_skip_hidden_apps_auth_summary">Открывать скрытые приложения без запроса отпечатка пальца или пароля</string>
+    <string name="icon_pack_apps_title">Цветные значки</string>
+    <string name="icon_pack_apps_summary">Выбранные приложения сохранят исходный значок, остальные станут монохромными.</string>
+    <string name="icon_pack_monochrome_requirement">Нет монохромного значка</string>
+    <string name="icon_pack_select_all">Выбрать все</string>
+    <string name="icon_pack_deselect_all">Снять выбор</string>
+    <string name="icon_pack_filter_native">Скрыть лишние</string>
+    <string name="icon_pack_preview">Показать монохромные значки</string>
+    <string name="icon_pack_preview_off">Вернуть исходные значки</string>
+    <string name="icon_pack_load_error">Не удалось загрузить список приложений</string>
 
     <string name="pref_hide_statusbar_icons">Скрыть больше значков строки состояния</string>
     <string name="pref_hide_statusbar_icons_desc">Выберите дополнительные значки строки состояния для скрытия в реальном времени.</string>

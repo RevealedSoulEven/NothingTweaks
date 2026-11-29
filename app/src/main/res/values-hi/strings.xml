@@ -195,6 +195,15 @@
     <string name="volume_steps_default">डिफ़ॉल्ट</string>
     <string name="pref_skip_hidden_apps_auth_title">छिपे हुए ऐप्स सीधे अनलौक करें</string>
     <string name="pref_skip_hidden_apps_auth_summary">फ़िंगरप्रिंट या पासकोड के बिना छिपा हुआ ऐप ड्रॉअर खोलें</string>
+    <string name="icon_pack_apps_title">गैर-मोनोक्रोम आइकन</string>
+    <string name="icon_pack_apps_summary">चुने गए ऐप्स अपना मूल आइकन रखते हैं, बाकी मोनोक्रोम हो जाते हैं।</string>
+    <string name="icon_pack_monochrome_requirement">कोई मोनोक्रोम आइकन नहीं</string>
+    <string name="icon_pack_select_all">सभी चुनें</string>
+    <string name="icon_pack_deselect_all">सभी अचयनित करें</string>
+    <string name="icon_pack_filter_native">अनावश्यक छिपाएँ</string>
+    <string name="icon_pack_preview">मोनोक्रोम आइकन देखें</string>
+    <string name="icon_pack_preview_off">मूल आइकन पर वापस</string>
+    <string name="icon_pack_load_error">ऐप सूची लोड नहीं हो सकी</string>
 
     <string name="pref_hide_statusbar_icons">और स्टेटस बार आइकन छुपाएं</string>
     <string name="pref_hide_statusbar_icons_desc">रियल-टाइम में छुपाने के लिए अतिरिक्त स्टेटस बार आइकन चुनें।</string>

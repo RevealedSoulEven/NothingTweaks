@@ -3,17 +3,22 @@ package com.souleven.nothingos.hooks
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
+import android.util.TypedValue
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -21,6 +26,7 @@ import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
+import java.text.Collator
 import org.xmlpull.v1.XmlPullParser
 
 /*
@@ -1223,6 +1229,132 @@ object SettingsBuilder {
             return pref
         }
 
+        // monochrome icon scope: multi-select of apps that keep their original icon
+        fun addMonochromeIconPickerPref(
+            group: Any,
+            key: String,
+            title: String,
+            summary: String,
+            order: Int = 0
+        ): Any {
+            val pref = newPref(plainPrefClass)
+            setPrefKey(pref, key)
+            setPrefTitle(pref, title)
+            if (summary.isNotEmpty()) setPrefSummary(pref, summary)
+            setPrefOrder(pref, order)
+
+            setPrefClickListener(pref) {
+                val act = XposedHelpers.callMethod(fragment, "getActivity") as? Activity
+                    ?: return@setPrefClickListener
+                try {
+                    val pm = act.packageManager
+                    val collator = Collator.getInstance(act.resources.configuration.locales[0])
+                    val apps = pm.queryIntentActivities(
+                        Intent(Intent.ACTION_MAIN, null).apply { addCategory(Intent.CATEGORY_LAUNCHER) },
+                        0
+                    ).map { it.activityInfo }
+                        .distinctBy { it.packageName }
+                        .sortedWith(compareBy(collator) { pm.getApplicationLabel(it.applicationInfo).toString() })
+                    if (apps.isEmpty()) return@setPrefClickListener
+
+                    val labels = apps.map { pm.getApplicationLabel(it.applicationInfo).toString() }.toTypedArray()
+                    val packages = apps.map { it.packageName }.toTypedArray()
+                    val excluded = IconPackScope.parse(
+                        RemotePreferenceProvider.getPrefString(act, IconPackScope.KEY_EXCLUDED_PACKAGES, "")
+                    ).toMutableSet()
+
+                    // Build with the dialog's own context so text colors match the dialog surface.
+                    val dialog = AlertDialog.Builder(act)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .create()
+                    val dialogContext = dialog.context
+                    val density = dialogContext.resources.displayMetrics.density
+                    fun dp(value: Int) = (value * density).toInt()
+
+                    val typed = TypedValue()
+                    dialogContext.theme.resolveAttribute(android.R.attr.textColorPrimary, typed, true)
+                    val textColor = if (typed.resourceId != 0) {
+                        dialogContext.getColorStateList(typed.resourceId)
+                    } else {
+                        android.content.res.ColorStateList.valueOf(typed.data)
+                    }
+
+                    // Settings' own dialog title is small; give it a proper heading size.
+                    dialog.setCustomTitle(TextView(dialogContext).apply {
+                        text = title
+                        textSize = 22f
+                        setTypeface(typeface, Typeface.BOLD)
+                        setTextColor(textColor)
+                        setPadding(dp(20), dp(20), dp(20), dp(4))
+                    })
+
+                    val container = LinearLayout(dialogContext).apply {
+                        orientation = LinearLayout.VERTICAL
+                    }
+                    if (summary.isNotEmpty()) {
+                        container.addView(TextView(dialogContext).apply {
+                            text = summary
+                            textSize = 14f
+                            setTextColor(textColor)
+                            setPadding(dp(20), 0, dp(20), dp(8))
+                        })
+                    }
+                    val listHeight = (dialogContext.resources.displayMetrics.heightPixels * 0.62f).toInt()
+                        .coerceIn(dp(260), dp(520))
+                    val listView = ListView(dialogContext).apply {
+                        choiceMode = ListView.CHOICE_MODE_MULTIPLE
+                        // Nothing Settings' theme gives the dialog list chunky dividers/row heights.
+                        divider = null
+                        dividerHeight = 0
+                        // Settings' list style is oversized, so pin the row text size.
+                        adapter = object : ArrayAdapter<String>(
+                            dialogContext,
+                            android.R.layout.select_dialog_multichoice,
+                            android.R.id.text1,
+                            labels
+                        ) {
+                            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                                val row = super.getView(position, convertView, parent)
+                                (row as? TextView)?.apply {
+                                    textSize = 16f
+                                    setTextColor(textColor)
+                                    // The framework row reserves a tall list-item height; tighten it.
+                                    minHeight = 0
+                                    minimumHeight = 0
+                                    includeFontPadding = false
+                                    setPadding(dp(20), dp(6), dp(20), dp(6))
+                                    layoutParams?.let { it.height = ViewGroup.LayoutParams.WRAP_CONTENT }
+                                }
+                                return row
+                            }
+                        }
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            listHeight
+                        )
+                        packages.forEachIndexed { index, pkg -> setItemChecked(index, pkg in excluded) }
+                    }
+                    container.addView(listView)
+                    dialog.setView(container)
+                    dialog.setButton(DialogInterface.BUTTON_POSITIVE, dialogContext.getText(android.R.string.ok)) { _, _ ->
+                        val selected = packages.indices
+                            .filter { listView.isItemChecked(it) }
+                            .map { packages[it] }
+                        RemotePreferenceProvider.putPrefString(
+                            act,
+                            IconPackScope.KEY_EXCLUDED_PACKAGES,
+                            IconPackScope.encode(selected)
+                        )
+                    }
+                    dialog.show()
+                } catch (t: Throwable) {
+                    XposedBridge.log("$TAG [SettingsBuilder] monochrome icon picker failed: ${t.message}")
+                }
+            }
+            addPref(group, pref)
+            return pref
+        }
+
         // color picker dialog
         fun addColorPickerPref(
             group: Any,
@@ -1520,6 +1652,11 @@ object SettingsBuilder {
                                 }
                                 key == "pref_volume_steps" -> {
                                     addVolumeStepsPref(currentCategory, key, title, explicitOrder)
+                                }
+                                key == IconPackScope.KEY_APPS -> {
+                                    addMonochromeIconPickerPref(
+                                        currentCategory, key, title, summary, explicitOrder
+                                    )
                                 }
                                 key.endsWith("_app") -> {
                                     addAppPickerPref(currentCategory, key, title, summary, explicitOrder)
