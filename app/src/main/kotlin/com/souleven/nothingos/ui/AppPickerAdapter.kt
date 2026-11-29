@@ -1,6 +1,5 @@
 package com.souleven.nothingos.ui
 
-import android.content.ComponentName
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.Drawable
@@ -9,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.souleven.nothingos.R
@@ -21,8 +19,7 @@ internal data class AppItem(
     val packageName: String,
     val icon: Drawable?,
     val monochrome: MonochromeState? = null,
-    val nativeMonochromeIcon: Drawable? = null,
-    val launcherComponent: ComponentName? = null
+    val nativeMonochromeIcon: Drawable? = null
 )
 
 internal class AppPickerAdapter(
@@ -34,7 +31,6 @@ internal class AppPickerAdapter(
     private var filteredApps = apps
     private var query = ""
     private var previewActive = false
-    private val previewIcons = mutableMapOf<String, Drawable>()
 
     fun updateApps(apps: List<AppItem>) {
         allApps = apps
@@ -53,34 +49,21 @@ internal class AppPickerAdapter(
             }
         }
         filteredApps = matching
-        DiffUtil.calculateDiff(object : DiffUtil.Callback() {
-            override fun getOldListSize() = previous.size
-            override fun getNewListSize() = matching.size
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-                previous[oldItemPosition].packageName == matching[newItemPosition].packageName
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-                previous[oldItemPosition] == matching[newItemPosition]
-        }).dispatchUpdatesTo(this)
+        if (previous.size == matching.size &&
+            previous.indices.all { previous[it].packageName == matching[it].packageName }
+        ) {
+            matching.forEachIndexed { index, app ->
+                if (app != previous[index]) notifyItemChanged(index)
+            }
+        } else {
+            notifyDataSetChanged()
+        }
     }
 
     fun setMonochromePreview(active: Boolean) {
         if (previewActive == active) return
         previewActive = active
-        notifyItemRangeChanged(0, itemCount, PREVIEW_PAYLOAD)
-    }
-
-    fun updateMonochromeIcons(icons: Map<String, Drawable>) {
-        previewIcons.putAll(icons)
-        if (previewActive) {
-            filteredApps.forEachIndexed { index, app ->
-                if (app.packageName in icons) notifyItemChanged(index, PREVIEW_PAYLOAD)
-            }
-        }
-    }
-
-    fun clearMonochromeIcons() {
-        previewIcons.clear()
-        if (previewActive) notifyItemRangeChanged(0, itemCount, PREVIEW_PAYLOAD)
+        notifyItemRangeChanged(0, itemCount)
     }
 
     fun isListEmpty(): Boolean = filteredApps.isEmpty()
@@ -95,14 +78,6 @@ internal class AppPickerAdapter(
         holder.bind(app)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
-        if (payloads.isNotEmpty() && payloads.all { it === PREVIEW_PAYLOAD }) {
-            holder.bindIcon(filteredApps[position])
-        } else {
-            super.onBindViewHolder(holder, position, payloads)
-        }
-    }
-
     override fun getItemCount(): Int = filteredApps.size
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -112,16 +87,12 @@ internal class AppPickerAdapter(
         private val monochromeRequirement = itemView.findViewById<TextView>(R.id.app_monochrome_requirement)
         private val checkbox = itemView.findViewById<MaterialCheckBox>(R.id.app_selected)
 
-        fun bindIcon(app: AppItem) {
+        fun bind(app: AppItem) {
             val showPreview = previewActive && app.monochrome != null &&
                 app.monochrome != MonochromeState.REQUIRES_ICON_PACK
-            val preview = if (showPreview) previewIcons[app.packageName] ?: app.nativeMonochromeIcon else null
+            val preview = if (showPreview) app.nativeMonochromeIcon else null
             iconView.colorFilter = if (showPreview && preview == null) GRAYSCALE_PREVIEW else null
             iconView.setImageDrawable(preview ?: app.icon)
-        }
-
-        fun bind(app: AppItem) {
-            bindIcon(app)
             labelView.text = app.label
             packageView.text = app.packageName
 
@@ -143,7 +114,6 @@ internal class AppPickerAdapter(
     }
 
     private companion object {
-        val PREVIEW_PAYLOAD = Any()
         val GRAYSCALE_PREVIEW = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
     }
 }

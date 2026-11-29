@@ -1,7 +1,8 @@
 package com.souleven.nothingos.hooks
 
+import android.app.AndroidAppHelper
 import android.content.Context
-import android.graphics.Path
+import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import com.souleven.nothingos.MainHook
@@ -9,58 +10,61 @@ import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 
 class IconPackScopeHooks : HookModule {
     @Volatile
     private var scope = IconPackScope()
 
-    @Volatile
-    private var modelInitializer: Any? = null
-
     override fun handleLoadPackage(lpparam: LoadPackageParam, prefs: Prefs) {
         if (lpparam.processName != MainHook.PKG_LAUNCHER) return
 
         val loader = lpparam.classLoader
-        val createDrawable = XposedHelpers.findMethodExact(
-            "com.android.launcher3.icons.BitmapInfo", loader, "newIcon",
-            Context::class.java, Int::class.javaPrimitiveType, Path::class.java, String::class.java
-        )
-        val initializer = XposedHelpers.findClass("com.android.launcher3.model.ModelInitializer", loader)
-        val launcherModel = XposedHelpers.findClass("com.android.launcher3.LauncherModel", loader)
-        val initializeModel = XposedHelpers.findMethodExact(initializer, "initialize", launcherModel)
-        val refreshModel = initializer.getDeclaredMethod("refreshAndReloadLauncher")
+        val drawingMethods = runCatching {
+            val bitmapInfo = XposedHelpers.findClass("com.android.launcher3.icons.BitmapInfo", loader)
+            findPackageAwareIconMethods(bitmapInfo)
+        }.getOrElse {
+            XposedBridge.log("$TAG Failed to inspect BitmapInfo: ${it.message}")
+            return
+        }
+        if (drawingMethods.isEmpty()) {
+            XposedBridge.log("$TAG No package-aware BitmapInfo.newIcon overload found")
+            return
+        }
 
-        // BitmapInfo can draw the original bitmap even when it has a cached monochrome layer.
-        XposedBridge.hookMethod(createDrawable, object : XC_MethodHook() {
+        val drawIcon = object : XC_MethodHook() {
             override fun beforeHookedMethod(param: MethodHookParam) {
                 val flags = param.args[1] as Int
                 if (flags and FLAG_THEMED == 0) return
-                val packageName = param.args[3] as? String ?: return
-                if (scope.excludes(packageName)) {
-                    param.args[1] = flags and FLAG_THEMED.inv()
-                }
+                val packageName = param.args.lastOrNull() as? String ?: return
+                if (scope.excludes(packageName)) param.args[1] = flags and FLAG_THEMED.inv()
             }
-        })
+        }
+        var hooked = false
+        for (method in drawingMethods) {
+            runCatching { XposedBridge.hookMethod(method, drawIcon) }
+                .onSuccess { hooked = true }
+                .onFailure { XposedBridge.log("$TAG Failed to hook $method: ${it.message}") }
+        }
+        if (!hooked) return
 
-        XposedBridge.hookMethod(initializeModel, object : XC_MethodHook() {
-            override fun afterHookedMethod(param: MethodHookParam) {
-                if (param.hasThrowable()) return
-                val firstModel = modelInitializer == null
-                modelInitializer = param.thisObject
-                if (firstModel) {
-                    runCatching { LauncherIconPreviews(loader, param.thisObject).register() }
-                        .onFailure { XposedBridge.log("NothingTweaks: Failed to register launcher icon previews: ${it.message}") }
-                }
-            }
-        })
-
+        // Refresh is optional. Future icon draws still use the latest scope if rebinding is unavailable.
         val mainHandler = Handler(Looper.getMainLooper())
         val refresh = Runnable {
-            val model = modelInitializer ?: return@Runnable
-            try {
-                refreshModel.invoke(model)
-            } catch (t: Throwable) {
-                XposedBridge.log("NothingTweaks: Failed to refresh launcher icons: ${t.message}")
+            runCatching {
+                val app = AndroidAppHelper.currentApplication() ?: return@Runnable
+                val stateClass = XposedHelpers.findClass("com.android.launcher3.LauncherAppState", loader)
+                val state = XposedHelpers.callStaticMethod(stateClass, "getInstance", app)
+                val model = XposedHelpers.callMethod(state, "getModel")
+                val rebind = try {
+                    model.javaClass.getMethod("rebindCallbacks")
+                } catch (_: NoSuchMethodException) {
+                    model.javaClass.getMethod("forceReload")
+                }
+                rebind.invoke(model)
+            }.onFailure {
+                XposedBridge.log("$TAG Failed to rebind launcher icons: ${it.cause?.message ?: it.message}")
             }
         }
         prefs.addListener {
@@ -74,6 +78,19 @@ class IconPackScopeHooks : HookModule {
     }
 
     private companion object {
+        const val TAG = "NothingTweaks:IconPackScope"
         const val FLAG_THEMED = 1
     }
+}
+
+internal fun findPackageAwareIconMethods(bitmapInfo: Class<*>): List<Method> {
+    val candidates = bitmapInfo.declaredMethods.filter { method ->
+        val parameters = method.parameterTypes
+        method.name == "newIcon" && !Modifier.isStatic(method.modifiers) &&
+            Drawable::class.java.isAssignableFrom(method.returnType) &&
+            parameters.size in 3..4 && parameters[0] == Context::class.java &&
+            parameters[1] == Int::class.javaPrimitiveType && parameters.last() == String::class.java
+    }
+    // Prefer the drawing overload over its convenience wrapper. The icon shape type can vary.
+    return candidates.filter { it.parameterCount == 4 }.ifEmpty { candidates }
 }

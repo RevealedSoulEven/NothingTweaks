@@ -202,7 +202,7 @@
     <string name="icon_pack_deselect_all">Deselect all</string>
     <string name="icon_pack_filter_native">Hide apps with native monochrome icons</string>
     <string name="icon_pack_preview">Hold to preview monochrome icons</string>
-    <string name="icon_pack_preview_help">Hold this button to preview monochrome icons, including apps you deselected. Release to restore the list icons.</string>
+    <string name="icon_pack_preview_help">Hold to preview monochrome icons. With Nothing Icon installed, apps without a built-in monochrome layer use a grayscale approximation. Release to restore the list icons.</string>
     <string name="icon_pack_sort">Sort</string>
     <string name="icon_pack_sort_name">Name</string>
     <string name="icon_pack_sort_enabled">Enabled first</string>

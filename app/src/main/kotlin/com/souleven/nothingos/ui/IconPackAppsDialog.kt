@@ -4,15 +4,10 @@ import android.app.Dialog
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.res.Configuration
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.AdaptiveIconDrawable
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.os.Messenger
 import android.os.Process
 import android.view.Gravity
 import android.view.KeyEvent
@@ -33,7 +28,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.souleven.nothingos.R
 import com.souleven.nothingos.hooks.IconPackScope
-import com.souleven.nothingos.hooks.IconPreviewRequests
 import com.souleven.nothingos.hooks.RemotePreferenceProvider
 import java.text.Collator
 import kotlin.math.roundToInt
@@ -45,7 +39,6 @@ internal class IconPackAppsDialog : DialogFragment() {
     private var pendingExclusions: MutableSet<String>? = null
     private var refreshPackAvailability: (() -> Unit)? = null
     private var stopPreview: (() -> Unit)? = null
-    private var previewReply: Messenger? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         pendingExclusions = savedInstanceState?.getStringArrayList(STATE_EXCLUSIONS)?.toMutableSet()
@@ -106,29 +99,6 @@ internal class IconPackAppsDialog : DialogFragment() {
         search.addTextChangedListener { value ->
             adapter.filter(value?.toString().orEmpty())
             updateEmptyState()
-        }
-
-        val reply = Messenger(Handler(Looper.getMainLooper()) { message ->
-            if (view.isAttachedToWindow) {
-                val data = message.data
-                val received = data.keySet().mapNotNull { packageName ->
-                    data.getParcelable(packageName, Bitmap::class.java)?.let { packageName to BitmapDrawable(view.resources, it) }
-                }.toMap()
-                adapter.updateMonochromeIcons(received)
-            }
-            true
-        })
-        previewReply = reply
-
-        fun requestPreviews() {
-            val components = apps.asSequence()
-                .filter { it.canUseMonochrome(iconPackInstalled) }
-                .sortedBy { filterNative && it.nativeMonochromeIcon != null }
-                .mapNotNull { it.launcherComponent }
-                .toList()
-            if (components.isNotEmpty()) {
-                runCatching { IconPreviewRequests.request(context, components, reply) }
-            }
         }
 
         var tip: PopupWindow? = null
@@ -194,8 +164,6 @@ internal class IconPackAppsDialog : DialogFragment() {
             if (iconPackInstalled != installed) {
                 iconPackInstalled = installed
                 updateAvailableApps()
-                adapter.clearMonochromeIcons()
-                requestPreviews()
             }
         }
 
@@ -230,7 +198,6 @@ internal class IconPackAppsDialog : DialogFragment() {
                 }
                 iconPackInstalled = IconPackScope.isNothingIconInstalled(context.packageManager)
                 updateAvailableApps(resort = true)
-                requestPreviews()
             }
         }
         return dialog
@@ -250,8 +217,6 @@ internal class IconPackAppsDialog : DialogFragment() {
         refreshPackAvailability = null
         stopPreview?.invoke()
         stopPreview = null
-        previewReply?.let(IconPreviewRequests::cancel)
-        previewReply = null
         super.onDestroyView()
     }
 
@@ -271,26 +236,16 @@ internal class IconPackAppsDialog : DialogFragment() {
             .map { (packageName, activities) ->
                 val first = activities.first()
                 val firstIcon = first.getIcon(0)
-                var nativeLayer = (firstIcon as? AdaptiveIconDrawable)?.monochrome
-                var previewComponent = first.componentName
-                if (nativeLayer == null) {
-                    for (activity in activities.drop(1)) {
-                        nativeLayer = (activity.getIcon(0) as? AdaptiveIconDrawable)?.monochrome
-                        if (nativeLayer != null) {
-                            previewComponent = activity.componentName
-                            break
-                        }
-                    }
-                }
+                val nativeLayer = (firstIcon as? AdaptiveIconDrawable)?.monochrome
+                    ?: activities.asSequence().drop(1)
+                        .mapNotNull { (it.getIcon(0) as? AdaptiveIconDrawable)?.monochrome }
+                        .firstOrNull()
                 val nativePreview = nativeLayer?.let { layer ->
                     val foreground = (layer.constantState?.newDrawable(context.resources) ?: layer).mutate()
                     foreground.setTint(foregroundColor)
                     AdaptiveIconDrawable(ColorDrawable(backgroundColor), foreground)
                 }
-                AppItem(
-                    first.label.toString(), packageName, firstIcon,
-                    nativeMonochromeIcon = nativePreview, launcherComponent = previewComponent
-                )
+                AppItem(first.label.toString(), packageName, firstIcon, nativeMonochromeIcon = nativePreview)
             }
     }
 
