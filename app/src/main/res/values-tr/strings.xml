@@ -191,6 +191,7 @@
     <string name="pref_volume_steps_media">Medya</string>
     <string name="pref_volume_steps_ring">Zil sesi</string>
     <string name="pref_volume_steps_alarm">Alarm</string>
+    <string name="pref_volume_steps_glyph_fix">Glyph ses göstergesini düzelt (Phone 2)</string>
     <string name="volume_steps_count">%1$d kademe</string>
     <string name="volume_steps_default">Varsayılan</string>
     <string name="pref_skip_hidden_apps_auth_title">Gizli uygulamaların kilidini doğrudan aç</string>
