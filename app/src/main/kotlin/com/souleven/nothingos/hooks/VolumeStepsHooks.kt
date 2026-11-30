@@ -8,12 +8,14 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.SparseArray
 import android.util.SparseIntArray
+import com.souleven.nothingos.DeviceUtils
 import com.souleven.nothingos.MainHook.Companion.TAG
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
 import java.lang.ref.WeakReference
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 class VolumeStepsHooks : HookModule {
@@ -23,6 +25,7 @@ class VolumeStepsHooks : HookModule {
         const val KEY_MEDIA = "pref_volume_steps_media"
         const val KEY_RING = "pref_volume_steps_ring"
         const val KEY_ALARM = "pref_volume_steps_alarm"
+        const val KEY_GLYPH_FIX = "pref_volume_steps_glyph_fix"
 
         const val GLOBAL_SETTINGS_KEY = "nothingtweaks_volume_steps"
 
@@ -43,11 +46,24 @@ class VolumeStepsHooks : HookModule {
         const val STREAM_DTMF = 8
 
         private const val AUDIO_SERVICE_CLASS = "com.android.server.audio.AudioService"
+        private const val NT_AUDIO_GLYPH_CLASS = "com.android.server.audio.NtAudioGlyphServiceImpl"
+        private const val GLYPH_VOLUME_LEDS = 16
+
+        // `15` and `7` are the AOSP default stream maxima:
+        // - media streams traditionally use 15 steps;
+        // - ring/alarm/notification traditionally use 7 steps.
+        private const val STOCK_MAX_15 = 15
+        private const val STOCK_MAX_7 = 7
     }
 
     private var audioServiceRef: WeakReference<Any>? = null
     private var stockMaxStreamVolume: IntArray? = null
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+
+    private val glyphHookInstalled = AtomicBoolean(false)
+    private val glyphHookDisabled = AtomicBoolean(false)
+    private var glyphMissingLogged = false
+    private var glyphScaleLogCount = 0
 
     override fun handleLoadPackage(lpparam: LoadPackageParam, prefs: Prefs) {
         if (lpparam.packageName != "android") return
@@ -70,6 +86,7 @@ class VolumeStepsHooks : HookModule {
 
                 override fun afterHookedMethod(param: MethodHookParam) {
                     audioServiceRef = WeakReference(param.thisObject)
+                    installGlyphVolumeFix(audioServiceClass, prefs)
                 }
             })
 
@@ -78,11 +95,14 @@ class VolumeStepsHooks : HookModule {
                 override fun afterHookedMethod(param: MethodHookParam) {
                     audioServiceRef = WeakReference(param.thisObject)
                     captureStockMaxVolume(audioServiceClass)
+                    installGlyphVolumeFix(audioServiceClass, prefs)
                 }
             })
         } catch (t: Throwable) {
             XposedBridge.log("$TAG [VolumeSteps] failed to hook AudioService: ${t.message}")
         }
+
+        installGlyphVolumeFix(audioServiceClass, prefs)
 
         // real-time listener: triggers whenever preferences change in NothingTweaks app
         prefs.addListener {
@@ -115,6 +135,99 @@ class VolumeStepsHooks : HookModule {
             }
         } catch (_: Throwable) {}
         return false
+    }
+
+    private fun installGlyphVolumeFix(audioServiceClass: Class<*>, prefs: Prefs) {
+        if (glyphHookInstalled.get() || glyphHookDisabled.get()) return
+
+        if (!DeviceUtils.isPhone2()) {
+            if (glyphHookDisabled.compareAndSet(false, true)) {
+                XposedBridge.log("$TAG [VolumeSteps] glyph volume fix skipped: ${DeviceUtils.describe()}")
+            }
+            return
+        }
+
+        val classLoader = audioServiceClass.classLoader ?: ClassLoader.getSystemClassLoader()
+        val glyphClass = try {
+            XposedHelpers.findClassIfExists(NT_AUDIO_GLYPH_CLASS, classLoader)
+        } catch (t: Throwable) {
+            if (!glyphMissingLogged) {
+                glyphMissingLogged = true
+                XposedBridge.log("$TAG [VolumeSteps] glyph volume fix: class lookup failed: ${t.message}")
+            }
+            return
+        }
+        if (glyphClass == null) {
+            if (!glyphMissingLogged) {
+                glyphMissingLogged = true
+                XposedBridge.log("$TAG [VolumeSteps] glyph volume fix: $NT_AUDIO_GLYPH_CLASS not found yet")
+            }
+            return
+        }
+
+        if (glyphClass.declaredMethods.none { it.name == "volumeChanged" }) {
+            if (glyphHookDisabled.compareAndSet(false, true)) {
+                XposedBridge.log("$TAG [VolumeSteps] glyph volume fix skipped: volumeChanged not found")
+            }
+            return
+        }
+
+        try {
+            XposedBridge.hookAllMethods(glyphClass, "volumeChanged", object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    try {
+                        if (param.args.size < 2) return
+                        if (!prefs.getBoolean(KEY_GLYPH_FIX, true)) return
+
+                        val stream = param.args[0] as? Int ?: return
+                        val index = param.args[1] as? Int ?: return
+                        val instance = param.thisObject ?: return
+
+                        val ledCount = XposedHelpers.getIntField(instance, "w")
+                        if (ledCount != GLYPH_VOLUME_LEDS) return
+
+                        val audioService = XposedHelpers.getObjectField(instance, "pbm") ?: return
+                        val max = (try {
+                            XposedHelpers.callMethod(audioService, "getStreamMaxVolume", stream) as? Int
+                        } catch (_: Throwable) {
+                            null
+                        }) ?: (try {
+                            (XposedHelpers.getStaticObjectField(audioService.javaClass, "MAX_STREAM_VOLUME") as? IntArray)
+                                ?.getOrNull(stream)
+                        } catch (_: Throwable) {
+                            null
+                        }) ?: return
+
+                        if (max <= 0) return
+                        // 16 is already 1:1. 15 and 7 are legacy AOSP maxima
+                        if (max == ledCount || max == STOCK_MAX_15 || max == STOCK_MAX_7) return
+                        // Fun fact: stock formulas are `15: iK0=index+1`,
+                        // `7: iK0=((index-1)*2)+3` (or 16 at max), `other: iK0=index`; `r=iK0-1`.
+                        // At index 0, 15/7 give r=0 -> one LED. Nothing's off-by-one, not ours.
+                        // We leave 15/7 stock: changing the arg gets remapped again, and setting r
+                        // after volumeChanged() races with the LED handler.
+                        val scaled = ((index.toDouble() * ledCount) / max).roundToInt().coerceIn(0, ledCount)
+                        if (scaled == index) return
+
+                        param.args[1] = scaled
+                        if (glyphScaleLogCount < 5) {
+                            glyphScaleLogCount++
+                            XposedBridge.log("$TAG [VolumeSteps] glyph volume scaled: stream=$stream index=$index/$max -> $scaled")
+                        }
+                    } catch (_: Throwable) {
+                        // Never let the compatibility hook break volume handling.
+                    }
+                }
+            })
+
+            if (glyphHookInstalled.compareAndSet(false, true)) {
+                XposedBridge.log("$TAG [VolumeSteps] glyph volume fix enabled (${DeviceUtils.describe()})")
+            }
+        } catch (t: Throwable) {
+            if (glyphHookDisabled.compareAndSet(false, true)) {
+                XposedBridge.log("$TAG [VolumeSteps] glyph volume fix failed: ${t.message}")
+            }
+        }
     }
 
     private fun applyBootConfig(audioService: Any, audioServiceClass: Class<*>) {
