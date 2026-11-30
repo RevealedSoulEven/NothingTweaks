@@ -1,37 +1,61 @@
 package com.souleven.nothingos.ui
 
+import android.animation.ValueAnimator
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.view.animation.DecelerateInterpolator
 import android.view.View
+import android.view.MotionEvent
+import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.children
+import androidx.core.view.updatePadding
+import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
-import android.widget.Toast
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.card.MaterialCardView
+import com.souleven.nothingos.ModuleStatus
+import com.souleven.nothingos.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.souleven.nothingos.ModuleStatus
-import com.souleven.nothingos.R
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var menuAir: MenuAirView
+    private var expandedHeaderHeight = 0
+    private var homeHeaderExpanded = true
+    private var showingDetailHeader = false
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (::menuAir.isInitialized) menuAir.observeTouch(event)
+        return super.dispatchTouchEvent(event)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        applyMainPageTypefaces()
 
-        findViewById<CollapsingToolbarLayout>(R.id.collapsing_toolbar).title =
-            getString(R.string.app_name)
-
+        val appBar = findViewById<AppBarLayout>(R.id.app_bar)
+        val header = findViewById<CollapsingToolbarLayout>(R.id.collapsing_toolbar)
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        // Keep the fabric visible underneath Material's pinned toolbar at every scroll offset.
+        appBar.background = null
+        header.contentScrim = null
+        header.statusBarScrim = null
+        toolbar.background = null
+        expandedHeaderHeight = header.layoutParams.height
+        homeHeaderExpanded = savedInstanceState?.getBoolean("home_header_expanded", true) ?: true
         toolbar.inflateMenu(R.menu.main_menu)
-        toolbar.menu.findItem(R.id.action_restart)?.icon?.setTint(getColor(R.color.restart_icon_color))
+        toolbar.post { toolbar.findViewById<View>(R.id.action_restart)?.setBackgroundResource(R.drawable.menu_toolbar_lens) }
 
         CoroutineScope(Dispatchers.Main).launch {
             val hasRoot = withContext(Dispatchers.IO) {
@@ -58,7 +82,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 toolbar.setOnMenuItemClickListener { item ->
                     if (item.itemId == R.id.action_restart) {
-                        Toast.makeText(this@MainActivity, "Root permission not granted", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@MainActivity, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
                         true
                     } else false
                 }
@@ -66,14 +90,93 @@ class MainActivity : AppCompatActivity() {
         }
 
         applyInsets()
-        bindStatusBanner()
         bindFooter()
-
-        if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.settings_container, SettingsFragment())
-                .commit()
+        val sections = findViewById<LinearLayout>(R.id.menu_sections)
+        bindCategoryMenu(sections, ::openCategory)
+        menuAir = findViewById(R.id.menu_air)
+        menuAir.followPanels(
+            findViewById(R.id.content_scroll),
+            sections.children.map { it.findViewById<View>(R.id.section_rows) }.toList()
+        )
+        appBar.addOnOffsetChangedListener(
+            AppBarLayout.OnOffsetChangedListener { _, offset -> menuAir.onHeaderOffsetChanged(offset) }
+        )
+        WindowCompat.getInsetsController(window, findViewById<View>(R.id.root)).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
+        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+
+        supportFragmentManager.addOnBackStackChangedListener { updateMenuVisibility(animate = true) }
+        updateMenuVisibility(animate = false)
+        if (savedInstanceState == null) {
+            reveal(findViewById(R.id.status_card))
+        }
+    }
+
+    private fun openCategory(key: String) {
+        val manager = supportFragmentManager
+        val home = findViewById<View>(R.id.content_scroll)
+        if (manager.isStateSaved || home.visibility != View.VISIBLE) return
+        val appBar = findViewById<AppBarLayout>(R.id.app_bar)
+        homeHeaderExpanded = -appBar.top * 2 <= appBar.totalScrollRange
+        home.visibility = View.GONE
+        val detail = SettingsFragment().apply {
+            arguments = Bundle().apply { putString(SettingsFragment.ARG_CATEGORY, key) }
+        }
+        manager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.settings_container, detail)
+            .addToBackStack(key)
+            .commit()
+    }
+
+    private fun updateMenuVisibility(animate: Boolean) {
+        val detailOpen = supportFragmentManager.backStackEntryCount > 0
+        val home = findViewById<View>(R.id.content_scroll)
+        val detail = findViewById<View>(R.id.settings_container)
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        home.visibility = if (detailOpen) View.GONE else View.VISIBLE
+        detail.visibility = if (detailOpen) View.VISIBLE else View.GONE
+        menuAir.visibility = if (detailOpen) View.GONE else View.VISIBLE
+        val header = findViewById<CollapsingToolbarLayout>(R.id.collapsing_toolbar)
+        if (detailOpen != showingDetailHeader) {
+            showingDetailHeader = detailOpen
+            header.isTitleEnabled = !detailOpen
+            val params = header.layoutParams
+            params.height = if (detailOpen) toolbar.layoutParams.height else expandedHeaderHeight
+            header.layoutParams = params
+            toolbar.title = if (detailOpen) getString(R.string.app_name) else null
+            if (!detailOpen) header.title = getString(R.string.app_name)
+            findViewById<AppBarLayout>(R.id.app_bar).setExpanded(detailOpen || homeHeaderExpanded, false)
+        }
+        if (detailOpen) {
+            toolbar.setNavigationIcon(R.drawable.menu_ic_back)
+            toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
+        } else {
+            toolbar.navigationIcon = null
+            toolbar.navigationContentDescription = null
+        }
+        if (animate && detailOpen) reveal(detail)
+    }
+
+    private fun reveal(view: View) {
+        view.animate().cancel()
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            view.alpha = 1f
+            view.translationY = 0f
+            return
+        }
+        view.alpha = 0f
+        view.translationY = 10f * resources.displayMetrics.density
+        view.animate().alpha(1f).translationY(0f)
+            .setDuration(240)
+            .setInterpolator(DecelerateInterpolator()).start()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("home_header_expanded", homeHeaderExpanded)
     }
 
     override fun onResume() {
@@ -85,15 +188,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyInsets() {
         val root = findViewById<View>(R.id.root)
-        val appBar = findViewById<View>(R.id.app_bar)
-        val scroll = findViewById<View>(R.id.content_scroll)
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            appBar.updatePadding(left = bars.left, top = bars.top, right = bars.right)
-            scroll.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+            root.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -109,32 +209,27 @@ class MainActivity : AppCompatActivity() {
             false
         }
 
-        val card = findViewById<MaterialCardView>(R.id.status_card)
-        val title = findViewById<TextView>(R.id.status_title)
-        val desc = findViewById<TextView>(R.id.status_desc)
-
-        if (active) {
-            title.setText(R.string.status_active)
-            desc.setText(R.string.status_active_desc)
-            card.setCardBackgroundColor(themeColor(com.google.android.material.R.attr.colorSecondaryContainer))
-            title.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSecondaryContainer))
-            desc.setTextColor(themeColor(com.google.android.material.R.attr.colorOnSecondaryContainer))
-        } else {
-            title.setText(R.string.status_inactive)
-            desc.setText(R.string.status_inactive_desc)
-            card.setCardBackgroundColor(themeColor(com.google.android.material.R.attr.colorErrorContainer))
-            title.setTextColor(themeColor(com.google.android.material.R.attr.colorOnErrorContainer))
-            desc.setTextColor(themeColor(com.google.android.material.R.attr.colorOnErrorContainer))
-        }
+        findViewById<TextView>(R.id.status_title).setText(
+            if (active) R.string.status_active else R.string.status_inactive
+        )
+        findViewById<TextView>(R.id.status_desc).setText(
+            if (active) R.string.status_active_desc else R.string.status_inactive_desc
+        )
+        val lightColor = if (active) R.color.menu_status_active else R.color.menu_status_inactive
+        findViewById<View>(R.id.status_light).backgroundTintList = ColorStateList.valueOf(getColor(lightColor))
     }
 
-    private fun themeColor(attr: Int): Int {
-        val typed = theme.obtainStyledAttributes(intArrayOf(attr))
-        try {
-            return typed.getColor(0, 0)
-        } finally {
-            typed.recycle()
-        }
+    private fun applyMainPageTypefaces() {
+        val display = Fonts.display(this)
+        val mono = Fonts.mono(this)
+
+        findViewById<TextView>(R.id.status_title).typeface = display
+        findViewById<TextView>(R.id.status_desc).typeface = display
+
+        findViewById<TextView>(R.id.footer_dev_header).typeface = mono
+        findViewById<TextView>(R.id.footer_dev_name).typeface = display
+        findViewById<TextView>(R.id.footer_dev_handle).typeface = display
+        findViewById<TextView>(R.id.footer_version).typeface = mono
     }
 
     private fun bindFooter() {
@@ -150,7 +245,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 startActivity(intent)
             } catch (e: Exception) {
-                Toast.makeText(this, "Unable to open browser", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.toast_browser_unavailable, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -172,7 +267,7 @@ class MainActivity : AppCompatActivity() {
 
         try {
             val versionName = packageManager.getPackageInfo(packageName, 0).versionName
-            findViewById<TextView>(R.id.footer_version)?.text = "Nothing Tweaks v$versionName"
+            findViewById<TextView>(R.id.footer_version)?.text = getString(R.string.app_version_line, versionName)
         } catch (_: Throwable) {}
     }
 }

@@ -1,99 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="@android:color/black">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/app_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        app:liftOnScroll="true"
-        app:elevation="0dp">
-
-        <com.google.android.material.appbar.CollapsingToolbarLayout
-            android:id="@+id/collapsing_toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/collapsingToolbarLayoutLargeSize"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
-            app:titleCollapseMode="scale"
-            app:maxLines="2"
-            app:expandedTitleMarginStart="24dp"
-            app:expandedTitleMarginBottom="16dp"
-            app:contentScrim="?attr/colorSurfaceContainer"
-            app:statusBarScrim="@android:color/transparent">
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/toolbar"
-                android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:layout_collapseMode="pin" />
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/content_scroll"
+    <com.souleven.nothingos.ui.MenuAirView
+        android:id="@+id/menu_air"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:importantForAccessibility="no" />
 
-        <LinearLayout
+    <FrameLayout
+        android:id="@+id/root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_height="match_parent">
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/status_card"
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/app_bar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer">
+                android:background="@null"
+                android:stateListAnimator="@null"
+                app:elevation="0dp"
+                app:liftOnScroll="false">
 
-                <LinearLayout
+                <com.google.android.material.appbar.CollapsingToolbarLayout
+                    android:id="@+id/collapsing_toolbar"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:layout_height="?attr/collapsingToolbarLayoutLargeSize"
+                    android:background="@null"
+                    app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+                    app:title="@string/app_name"
+                    app:titleCollapseMode="scale"
+                    app:maxLines="2"
+                    app:expandedTitleMarginStart="23dp"
+                    app:expandedTitleMarginEnd="22dp"
+                    app:expandedTitleMarginBottom="12dp"
+                    app:expandedTitleTextAppearance="@style/MenuExpandedTitle"
+                    app:collapsedTitleTextAppearance="@style/MenuCollapsedTitle"
+                    app:contentScrim="@null"
+                    app:statusBarScrim="@null">
 
-                    <TextView
-                        android:id="@+id/status_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        tools:text="Module active" />
-
-                    <TextView
-                        android:id="@+id/status_desc"
+                    <com.google.android.material.appbar.MaterialToolbar
+                        android:id="@+id/toolbar"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Hooks are loaded in SystemUI." />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        android:layout_height="?attr/actionBarSize"
+                        android:paddingEnd="8dp"
+                        android:background="@android:color/transparent"
+                        app:layout_collapseMode="pin"
+                        app:contentInsetStart="22dp"
+                        app:navigationIconTint="@android:color/white"
+                        app:titleTextColor="@android:color/white" />
+                </com.google.android.material.appbar.CollapsingToolbarLayout>
+            </com.google.android.material.appbar.AppBarLayout>
 
             <FrameLayout
-                android:id="@+id/settings_container"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="match_parent"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-            <include layout="@layout/footer_about" />
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/content_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:overScrollMode="never"
+                    android:scrollbars="none">
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="18dp">
+
+                        <LinearLayout
+                            android:id="@+id/status_card"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="5dp"
+                            android:paddingTop="2dp"
+                            android:paddingBottom="9dp"
+                            android:orientation="vertical">
+
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <View
+                                    android:id="@+id/status_light"
+                                    android:layout_width="7dp"
+                                    android:layout_height="7dp"
+                                    android:importantForAccessibility="no"
+                                    android:background="@drawable/dot_circle" />
+
+                                <TextView
+                                    android:id="@+id/status_title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:textAppearance="@style/TextAppearance.Nothing.MainDisplay"
+                                    android:textSize="15sp"
+                                    android:textColor="@color/menu_ink" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/status_desc"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:textAppearance="@style/TextAppearance.Nothing.MainDisplay"
+                                android:textSize="14sp"
+                                android:textColor="@color/menu_secondary" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/menu_sections"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+
+                        <include layout="@layout/footer_about" />
+                    </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
+
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/settings_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?android:attr/colorBackground"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </FrameLayout>
+</FrameLayout>

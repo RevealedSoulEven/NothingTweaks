@@ -1,0 +1,5 @@
+<resources>
+    <string name="menu_interface">界面</string>
+    <string name="menu_device">设备</string>
+    <string name="menu_tools">工具</string>
+</resources>

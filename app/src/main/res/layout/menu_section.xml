@@ -1,0 +1,29 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="22dp"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/section_heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="5dp"
+        android:layout_marginBottom="9dp"
+        android:accessibilityHeading="true"
+        android:letterSpacing="0"
+        android:textAppearance="@style/TextAppearance.Nothing.MainDisplay"
+        android:textSize="19sp"
+        android:textColor="@color/menu_ink" />
+
+    <LinearLayout
+        android:id="@+id/section_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:showDividers="middle"
+        android:divider="@drawable/menu_divider"
+        android:dividerPadding="20dp"
+        android:clipToOutline="true"
+        android:background="@drawable/menu_glass" />
+</LinearLayout>

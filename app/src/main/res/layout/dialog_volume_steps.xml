@@ -69,7 +69,7 @@
                     android:id="@+id/text_media_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textAppearance="@style/TextAppearance.Nothing.MainMono"
                     android:textColor="?attr/colorPrimary" />
             </LinearLayout>
 
@@ -101,7 +101,7 @@
                     android:id="@+id/text_ring_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textAppearance="@style/TextAppearance.Nothing.MainMono"
                     android:textColor="?attr/colorPrimary" />
             </LinearLayout>
 
@@ -133,7 +133,7 @@
                     android:id="@+id/text_alarm_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textAppearance="@style/TextAppearance.Nothing.MainMono"
                     android:textColor="?attr/colorPrimary" />
             </LinearLayout>
 

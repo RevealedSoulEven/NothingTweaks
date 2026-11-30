@@ -34,7 +34,30 @@
         <item name="colorError">@color/md_error</item>
         <item name="colorOnError">@color/md_on_error</item>
 
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Nothing.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Nothing.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Nothing.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Nothing.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Nothing.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Nothing.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Nothing.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Nothing.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Nothing.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Nothing.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Nothing.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Nothing.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Nothing.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Nothing.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Nothing.LabelSmall</item>
+
+        <item name="android:textAppearanceSmall">@style/TextAppearance.Nothing.BodyMedium</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.Nothing.BodyLarge</item>
+        <item name="android:textAppearanceLarge">@style/TextAppearance.Nothing.TitleLarge</item>
+
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Nothing</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.Nothing.MaterialAlertDialog</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Nothing.MaterialAlertDialog</item>
 

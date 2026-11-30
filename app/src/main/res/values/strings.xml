@@ -248,4 +248,9 @@
     <string name="about_feature_summary">Suggest new ideas or feature requests</string>
     <string name="about_feature_url" formatted="false">https://github.com/RevealedSoulEven/NothingTweaks/issues/new?labels=enhancement&amp;title=%28feat%29+</string>
     <string name="about_tagline">Made with ❤ for Nothing OS</string>
+    <string name="app_version_line">Nothing Tweaks v%1$s</string>
+    <string name="toast_root_required">Root permission not granted</string>
+    <string name="toast_browser_unavailable">Unable to open browser</string>
+    <string name="toast_settings_scope">Integrated into Settings. (Make sure \'Settings\' is checked in LSPosed scope)</string>
+    <string name="toast_reboot_required">Please reboot your phone to enable this feature.</string>
 </resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="menu_interface">इंटरफ़ेस</string>
+    <string name="menu_device">डिवाइस</string>
+    <string name="menu_tools">टूल</string>
+</resources>

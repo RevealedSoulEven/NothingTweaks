@@ -1,0 +1,4 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="4dp" android:insetRight="4dp"
+    android:insetTop="5dp" android:insetBottom="5dp"
+    android:drawable="@drawable/menu_action_lens" />

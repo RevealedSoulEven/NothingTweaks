@@ -1,0 +1,94 @@
+uniform float2 viewport;
+uniform float phase;
+uniform float density;
+uniform float scrollTravel;
+uniform float4 touchFlow; // Finger position and accumulated drag, in pixels.
+uniform float3 fabricTint;
+uniform float2 scrollClip;
+uniform float4 interfacePanel;
+uniform float4 devicePanel;
+uniform float4 toolsPanel;
+
+float3 fabric(float2 xy) {
+    float scale = max(min(viewport.x, viewport.y), 1.0);
+    float2 delta = (xy - touchFlow.xy) / scale;
+    float influence = max(1.0 - dot(delta, delta) * 3.5, 0.0);
+    float2 drag = touchFlow.zw / scale;
+    float spin = (delta.x * drag.y - delta.y * drag.x) * influence;
+    float2 p = (xy - viewport * 0.5) / scale - drag * influence * influence
+               + float2(delta.y, -delta.x) * (2.5 * spin);
+    p.y += scrollTravel;
+    // Advect a single sheet through a pair of curved flow fields.
+    float u = 8.4 * p.x + 2.9 * p.y;
+    float v = 7.1 * p.y - 3.2 * p.x;
+    float bend = sin(0.77 * v + 0.8 * sin(phase) + 0.60 * sin(0.63 * u));
+    float roll = cos(0.86 * u - 0.74 * cos(phase) + 1.45 * bend);
+    float along = u + 2.10 * bend + 0.84 * sin(v + roll + phase);
+    float across = v + 1.85 * roll + 0.64 * sin(0.90 * u - phase);
+    float surface = 0.56 * sin(along + 0.94 * sin(across))
+                  + 0.32 * cos(across - 0.60 * sin(along))
+                  + 0.12 * sin(1.9 * along + 0.72 * across);
+
+    // Shade both sides of each fold. Only its narrow turning edge gets a sharp highlight.
+    float face = smoothstep(-0.92, 0.76, surface);
+    float edge = surface - 0.20 - 0.16 * sin(0.78 * across + 0.55 * roll);
+    float lip = 1.0 / (1.0 + 80.0 * edge * edge);
+    float pocket = smoothstep(-0.88, -0.10, surface + 0.15 * roll);
+    float light = 0.72 + 0.28 * cos(0.82 * along - 0.50 * across + 0.60 * sin(phase));
+    float silk = 0.065 + (0.39 * face + 0.13 * pocket) * light
+               + 0.33 * lip * (0.76 + 0.24 * bend);
+
+    // Anchor the lighting to the screen so scrolling moves the folds through the gradient.
+    float y = clamp(xy.y / viewport.y, 0.0, 1.0);
+    float top = mix(0.67, 1.0, smoothstep(0.0, 0.20, y));
+    float bottom = 1.0 - smoothstep(0.56, 1.0, y);
+    return fabricTint * (0.85 * silk * top * bottom);
+}
+
+bool insidePanel(float2 p, float4 rect) {
+    return p.x > rect.x && p.y > rect.y && p.x < rect.z && p.y < rect.w;
+}
+
+half4 main(float2 pixel) {
+    float4 rect = float4(0.0);
+    if (pixel.y >= scrollClip.x && pixel.y < scrollClip.y) {
+        if (insidePanel(pixel, interfacePanel)) rect = interfacePanel;
+        else if (insidePanel(pixel, devicePanel)) rect = devicePanel;
+        else if (insidePanel(pixel, toolsPanel)) rect = toolsPanel;
+    }
+    if (rect.z <= rect.x) return half4(half3(fabric(pixel)), 1.0);
+
+    float2 halfSize = 0.5 * (rect.zw - rect.xy);
+    float2 center = rect.xy + halfSize;
+    float2 local = pixel - center;
+    float radius = min(26.0 * density, min(halfSize.x, halfSize.y));
+    float2 q = abs(local) - halfSize + radius;
+    float distanceToEdge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+    if (distanceToEdge >= 0.0) return half4(half3(fabric(pixel)), 1.0);
+
+    float2 normal = q.x > q.y ? float2(sign(local.x), 0.0) : float2(0.0, sign(local.y));
+    if (max(q.x, q.y) > 0.0) normal = normalize(sign(local) * max(q, 0.0));
+    float depth = -distanceToEdge / density;
+    float bevel = 1.0 - smoothstep(0.0, 15.0, depth);
+    float rim = 1.0 - smoothstep(0.3, 1.6, depth);
+
+    // Magnify the transmitted image slightly, then bend it more strongly at the bevel.
+    float2 transmitted = center + local * 0.965 - normal * (19.0 * density * bevel);
+    float3 color = fabric(transmitted) * 0.56 + float3(0.060, 0.065, 0.072);
+    // Across the upper face the convex surface also catches a softer, wider reflection.
+    float fromTop = pixel.y - rect.y;
+    float faceReflection = 1.0 - smoothstep(0.0, min(halfSize.y, 70.0 * density), fromTop);
+    if (faceReflection > 0.0) {
+        float2 sky = float2(center.x + local.x * 0.86, rect.y - 8.0 * density - 0.46 * fromTop);
+        color += fabric(sky) * (0.27 * faceReflection);
+    }
+    if (depth < 16.0) {
+        // Mirror light from the far side of the boundary into the curved inner lip.
+        float2 outside = pixel + normal * ((2.0 * depth + 9.0) * density);
+        float3 reflection = fabric(outside) * 0.70 + fabric(outside + normal * (17.0 * density)) * 0.30;
+        color += reflection * (1.45 * bevel + 0.70 * rim);
+        float glint = abs(dot(normal, float2(-0.62, -0.78)));
+        color += (0.055 * bevel + rim * (0.09 + 0.28 * glint * glint)) * float3(0.90, 0.95, 1.0);
+    }
+    return half4(half3(min(color, 1.0)), 1.0);
+}

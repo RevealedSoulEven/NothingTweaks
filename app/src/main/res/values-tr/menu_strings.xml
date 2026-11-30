@@ -1,0 +1,5 @@
+<resources>
+    <string name="menu_interface">Arayüz</string>
+    <string name="menu_device">Cihaz</string>
+    <string name="menu_tools">Araçlar</string>
+</resources>

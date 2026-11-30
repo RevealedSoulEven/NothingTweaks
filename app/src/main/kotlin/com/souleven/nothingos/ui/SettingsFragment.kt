@@ -48,6 +48,12 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         preferenceManager.sharedPreferencesMode = Context.MODE_PRIVATE
 
         setPreferencesFromResource(R.xml.preferences, rootKey)
+        arguments?.getString(ARG_CATEGORY)?.let { selectedKey ->
+            for (index in preferenceScreen.preferenceCount - 1 downTo 0) {
+                val category = preferenceScreen.getPreference(index)
+                if (category.key != selectedKey) preferenceScreen.removePreference(category)
+            }
+        }
 
         wireFingerprintDependencies()
         wireNetworkTrafficDependencies()
@@ -111,7 +117,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             if (enabled) {
                 android.widget.Toast.makeText(
                     ctx,
-                    "Integrated into Settings. (Make sure 'Settings' is checked in LSPosed scope)",
+                    getString(R.string.toast_settings_scope),
                     android.widget.Toast.LENGTH_LONG
                 ).show()
 
@@ -152,7 +158,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             if (newValue == true) {
                 android.widget.Toast.makeText(
                     requireContext(),
-                    "Please reboot your phone to enable this feature.",
+                    getString(R.string.toast_reboot_required),
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }
@@ -160,10 +166,8 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         }
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        listView.isNestedScrollingEnabled = false
-        listView.clipToPadding = false
+    companion object {
+        const val ARG_CATEGORY = "menu_category"
     }
 
     private fun wireFingerprintDependencies() {
@@ -239,7 +243,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
                 if (ctx != null) {
                     android.widget.Toast.makeText(
                         ctx,
-                        "Please reboot your phone to enable this feature.",
+                        getString(R.string.toast_reboot_required),
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                 }

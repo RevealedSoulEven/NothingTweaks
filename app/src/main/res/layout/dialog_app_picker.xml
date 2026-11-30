@@ -26,6 +26,7 @@
             android:id="@+id/search_edit_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Nothing.BodyLarge"
             android:hint="@string/search_apps"
             android:inputType="text"
             android:maxLines="1"

@@ -1,0 +1,7 @@
+<resources>
+    <color name="menu_ink">#F6F8F5</color>
+    <color name="menu_secondary">#B6BEB6</color>
+    <color name="menu_line">#20FFFFFF</color>
+    <color name="menu_status_active">#AEF07C</color>
+    <color name="menu_status_inactive">#FFB58D</color>
+</resources>

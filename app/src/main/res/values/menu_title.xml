@@ -1,0 +1,12 @@
+<resources>
+    <style name="MenuExpandedTitle" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textSize">40sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.045</item>
+        <item name="android:textColor">@color/menu_ink</item>
+    </style>
+
+    <style name="MenuCollapsedTitle" parent="MenuExpandedTitle">
+        <item name="android:textSize">22sp</item>
+    </style>
+</resources>
