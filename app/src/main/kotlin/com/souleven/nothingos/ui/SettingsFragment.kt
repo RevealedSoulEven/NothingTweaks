@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.view.View
 import android.text.InputType
 import android.widget.ArrayAdapter
+import android.widget.CheckBox
 import android.widget.TextView
 import android.view.ViewGroup
 import android.widget.SeekBar
@@ -26,6 +27,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.souleven.nothingos.DeviceUtils
 import com.souleven.nothingos.MainHook
 import com.souleven.nothingos.R
 import com.souleven.nothingos.hooks.BatteryCapSeekBarPreference
@@ -563,6 +565,13 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         val seekbarAlarm = dialogView.findViewById<SeekBar>(R.id.seekbar_alarm)
         val textAlarmValue = dialogView.findViewById<TextView>(R.id.text_alarm_value)
 
+        // The Glyph compatibility toggle only makes sense on Phone (2):
+        // that is the device with the 16-LED.
+        val checkGlyphFix = dialogView.findViewById<CheckBox>(R.id.check_glyph_fix)
+        val glyphFixAvailable = DeviceUtils.isPhone2()
+        checkGlyphFix.visibility = if (glyphFixAvailable) View.VISIBLE else View.GONE
+        checkGlyphFix.isChecked = prefs.getBoolean(VolumeStepsHooks.KEY_GLYPH_FIX, true)
+
         val initialEnabled = prefs.getBoolean(VolumeStepsHooks.KEY_ENABLED, false)
         val initialMedia = prefs.getInt(VolumeStepsHooks.KEY_MEDIA, VolumeStepsHooks.DEFAULT_MEDIA_STEPS)
         val initialRing = prefs.getInt(VolumeStepsHooks.KEY_RING, VolumeStepsHooks.DEFAULT_RING_STEPS)
@@ -633,6 +642,11 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
                     .putInt(VolumeStepsHooks.KEY_RING, seekbarRing.progress)
                     .putInt(VolumeStepsHooks.KEY_ALARM, seekbarAlarm.progress)
                     .apply()
+                if (glyphFixAvailable) {
+                    prefs.edit()
+                        .putBoolean(VolumeStepsHooks.KEY_GLYPH_FIX, checkGlyphFix.isChecked)
+                        .apply()
+                }
                 updateVolumeStepsSummary()
             }
             .setNeutralButton(R.string.reset_txt, null)
@@ -649,6 +663,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             updateValueText(textMediaValue, VolumeStepsHooks.DEFAULT_MEDIA_STEPS, VolumeStepsHooks.DEFAULT_MEDIA_STEPS)
             updateValueText(textRingValue, VolumeStepsHooks.DEFAULT_RING_STEPS, VolumeStepsHooks.DEFAULT_RING_STEPS)
             updateValueText(textAlarmValue, VolumeStepsHooks.DEFAULT_ALARM_STEPS, VolumeStepsHooks.DEFAULT_ALARM_STEPS)
+            checkGlyphFix.isChecked = true
             setContainerState(false)
         }
     }

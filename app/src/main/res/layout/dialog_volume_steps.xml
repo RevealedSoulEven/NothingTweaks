@@ -145,5 +145,14 @@
                 android:max="32"
                 android:layout_marginTop="6dp" />
         </LinearLayout>
+
+        <!-- Shown only on Phone (2); see DeviceUtils.isPhone2(). -->
+        <CheckBox
+            android:id="@+id/check_glyph_fix"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/pref_volume_steps_glyph_fix"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

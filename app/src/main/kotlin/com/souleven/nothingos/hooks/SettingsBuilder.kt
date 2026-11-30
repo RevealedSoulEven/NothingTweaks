@@ -22,6 +22,7 @@ import android.widget.ListView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import com.souleven.nothingos.DeviceUtils
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import java.lang.reflect.Modifier
@@ -1536,6 +1537,15 @@ object SettingsBuilder {
                 val sbRing = createSlider("Ring Steps (7 - 50)", ringVal, 7, 50)
                 val sbAlarm = createSlider("Alarm Steps (7 - 50)", alarmVal, 7, 50)
 
+                // Keep the compatibility toggle visible only on Phone (2);
+                // other Nothing models retain their stock Glyph behavior.
+                val checkGlyphFix = CheckBox(act).apply {
+                    text = "Fix Glyph volume indicator (Phone 2)"
+                    isChecked = RemotePreferenceProvider.getPrefBoolean(context, VolumeStepsHooks.KEY_GLYPH_FIX, true)
+                    visibility = if (DeviceUtils.isPhone2()) View.VISIBLE else View.GONE
+                }
+                layout.addView(checkGlyphFix)
+
                 AlertDialog.Builder(act)
                     .setTitle(title)
                     .setView(layout)
@@ -1544,6 +1554,9 @@ object SettingsBuilder {
                         RemotePreferenceProvider.putPrefInt(context, VolumeStepsHooks.KEY_MEDIA, sbMedia.progress + 15)
                         RemotePreferenceProvider.putPrefInt(context, VolumeStepsHooks.KEY_RING, sbRing.progress + 7)
                         RemotePreferenceProvider.putPrefInt(context, VolumeStepsHooks.KEY_ALARM, sbAlarm.progress + 7)
+                        if (DeviceUtils.isPhone2()) {
+                            RemotePreferenceProvider.putPrefBoolean(context, VolumeStepsHooks.KEY_GLYPH_FIX, checkGlyphFix.isChecked)
+                        }
                         updateVolStepsSummary()
                     }
                     .setNegativeButton(android.R.string.cancel, null)
