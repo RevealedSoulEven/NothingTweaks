@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="18dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="18dp"
+    android:layout_marginBottom="5dp"
+    android:background="@drawable/settings_row_glass"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    android:paddingStart="18dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Nothing.DetailTitle"
+            android:textColor="@color/menu_ink_state" />
+
+        <TextView
+            android:id="@+id/seekbar_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:gravity="end|center_vertical"
+            android:maxLines="1"
+            android:minWidth="38dp"
+            android:textAppearance="@style/TextAppearance.Nothing.DetailValue"
+            android:textColor="@color/menu_accent_state" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@android:id/summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="10"
+        android:textAppearance="@style/TextAppearance.Nothing.DetailSummary"
+        android:textColor="@color/menu_detail_secondary_state" />
+
+    <SeekBar
+        android:id="@+id/seekbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@null"
+        android:paddingTop="10dp"
+        android:paddingBottom="4dp"
+        android:progressBackgroundTint="#26FFFFFF"
+        android:progressTint="@color/menu_accent_state"
+        android:splitTrack="false"
+        android:thumbTint="@color/menu_ink_state" />
+
+</LinearLayout>

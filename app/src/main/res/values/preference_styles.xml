@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Preference.Nothing" parent="Preference.Material">
+        <item name="android:layout">@layout/preference_nothing_row</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="singleLineTitle">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Nothing.Switch" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/preference_nothing_switch</item>
+        <item name="android:widgetLayout">@layout/preference_widget_switch_nothing</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="singleLineTitle">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Nothing.SeekBar" parent="Preference.SeekBarPreference.Material">
+        <item name="android:layout">@layout/preference_nothing_seekbar</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="singleLineTitle">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Nothing.Dialog" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/preference_nothing_row</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="singleLineTitle">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Nothing.EditText" parent="Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/preference_nothing_row</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="singleLineTitle">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Nothing.Category" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/preference_nothing_category</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="PreferenceThemeOverlay.Nothing" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/Preference.Nothing</item>
+        <item name="preferenceCategoryStyle">@style/Preference.Nothing.Category</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.Nothing.Switch</item>
+        <item name="switchPreferenceStyle">@style/Preference.Nothing.Switch</item>
+        <item name="seekBarPreferenceStyle">@style/Preference.Nothing.SeekBar</item>
+        <item name="dialogPreferenceStyle">@style/Preference.Nothing.Dialog</item>
+        <item name="editTextPreferenceStyle">@style/Preference.Nothing.EditText</item>
+        <item name="checkBoxPreferenceStyle">@style/Preference.Nothing</item>
+        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.Nothing.DetailHeading</item>
+        <item name="preferenceCategoryTitleTextColor">@color/menu_ink</item>
+    </style>
+
+</resources>

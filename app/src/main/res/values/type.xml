@@ -97,16 +97,44 @@
         <item name="android:textFontWeight">500</item>
     </style>
 
-    <style name="TextAppearance.Nothing.PreferenceCategory" parent="TextAppearance.Material3.TitleSmall">
+    <style name="TextAppearance.Nothing.DetailHeading" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="fontFamily">@font/space_grotesk_medium</item>
         <item name="android:fontFamily">@font/space_grotesk_medium</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">27sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:letterSpacing">0.01</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
-    <style name="PreferenceThemeOverlay.Nothing" parent="PreferenceThemeOverlay">
-        <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.Nothing.PreferenceCategory</item>
+    <style name="TextAppearance.Nothing.DetailTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/space_grotesk_medium</item>
+        <item name="android:fontFamily">@font/space_grotesk_medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:shadowColor">#8C000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">3</item>
+    </style>
+
+    <style name="TextAppearance.Nothing.DetailSummary" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:shadowColor">#99000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">4</item>
+    </style>
+
+    <style name="TextAppearance.Nothing.DetailValue" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/jetbrains_mono_regular</item>
+        <item name="android:fontFamily">@font/jetbrains_mono_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="TextAppearance.Nothing.MainDisplay" parent="TextAppearance.Material3.BodyMedium">

@@ -32,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     private var expandedHeaderHeight = 0
     private var homeHeaderExpanded = true
     private var showingDetailHeader = false
+    private var homePanels: List<View> = emptyList()
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (::menuAir.isInitialized) menuAir.observeTouch(event)
@@ -94,10 +95,8 @@ class MainActivity : AppCompatActivity() {
         val sections = findViewById<LinearLayout>(R.id.menu_sections)
         bindCategoryMenu(sections, ::openCategory)
         menuAir = findViewById(R.id.menu_air)
-        menuAir.followPanels(
-            findViewById(R.id.content_scroll),
-            sections.children.map { it.findViewById<View>(R.id.section_rows) }.toList()
-        )
+        homePanels = sections.children.map { it.findViewById<View>(R.id.section_rows) }.toList()
+        menuAir.followPanels(findViewById(R.id.content_scroll), { homePanels })
         appBar.addOnOffsetChangedListener(
             AppBarLayout.OnOffsetChangedListener { _, offset -> menuAir.onHeaderOffsetChanged(offset) }
         )
@@ -138,7 +137,16 @@ class MainActivity : AppCompatActivity() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         home.visibility = if (detailOpen) View.GONE else View.VISIBLE
         detail.visibility = if (detailOpen) View.VISIBLE else View.GONE
-        menuAir.visibility = if (detailOpen) View.GONE else View.VISIBLE
+        // The fabric is the backdrop for both the menu and the category screens.
+        menuAir.visibility = View.VISIBLE
+        if (detailOpen) {
+            // Every preference card is its own pane of glass: hand the live row views to the
+            // fabric shader so they refract exactly like the home page cards.
+            val detailFragment = supportFragmentManager.findFragmentById(R.id.settings_container) as? SettingsFragment
+            menuAir.followPanels(detailFragment?.listView, { detailFragment?.glassRows().orEmpty() }, true)
+        } else {
+            menuAir.followPanels(home, { homePanels })
+        }
         val header = findViewById<CollapsingToolbarLayout>(R.id.collapsing_toolbar)
         if (detailOpen != showingDetailHeader) {
             showingDetailHeader = detailOpen
@@ -146,7 +154,9 @@ class MainActivity : AppCompatActivity() {
             val params = header.layoutParams
             params.height = if (detailOpen) toolbar.layoutParams.height else expandedHeaderHeight
             header.layoutParams = params
-            toolbar.title = if (detailOpen) getString(R.string.app_name) else null
+            // Category screens show their own large heading in the list, so the pinned
+            // toolbar only needs the back arrow.
+            toolbar.title = null
             if (!detailOpen) header.title = getString(R.string.app_name)
             findViewById<AppBarLayout>(R.id.app_bar).setExpanded(detailOpen || homeHeaderExpanded, false)
         }

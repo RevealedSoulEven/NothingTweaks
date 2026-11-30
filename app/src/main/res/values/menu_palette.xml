@@ -1,7 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="menu_ink">#F6F8F5</color>
     <color name="menu_secondary">#B6BEB6</color>
+    <color name="menu_detail_secondary">#D3DAD3</color>
     <color name="menu_line">#20FFFFFF</color>
+    <color name="menu_accent">#B69CFF</color>
+    <color name="menu_accent_track">#A6B69CFF</color>
+    <color name="menu_accent_muted">#40B69CFF</color>
+    <color name="menu_accent_ink">#0E0A18</color>
     <color name="menu_status_active">#AEF07C</color>
     <color name="menu_status_inactive">#FFB58D</color>
 </resources>

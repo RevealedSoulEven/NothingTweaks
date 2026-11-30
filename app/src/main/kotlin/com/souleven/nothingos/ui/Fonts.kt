@@ -11,6 +11,8 @@ internal object Fonts {
 
     fun display(context: Context): Typeface = load(context, R.font.space_grotesk_medium)
 
+    fun body(context: Context): Typeface = load(context, R.font.inter_regular)
+
     fun mono(context: Context): Typeface = load(context, R.font.jetbrains_mono_regular)
 
     private fun load(context: Context, fontRes: Int): Typeface =

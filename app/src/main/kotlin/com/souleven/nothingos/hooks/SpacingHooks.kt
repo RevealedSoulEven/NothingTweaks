@@ -2,7 +2,6 @@ package com.souleven.nothingos.hooks
 
 import android.content.Context
 import android.graphics.Insets
-import android.graphics.Typeface
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
@@ -35,7 +34,7 @@ class StatusBarPaddingSeekBarPreference @JvmOverloads constructor(
         super.onBindViewHolder(holder)
         val valueText = holder.findViewById(androidx.preference.R.id.seekbar_value) as? TextView ?: return
 
-        valueText.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL), Typeface.NORMAL)
+        valueText.typeface = com.souleven.nothingos.ui.Fonts.mono(context)
         valueText.paint.isFakeBoldText = false
         valueText.gravity = Gravity.END or Gravity.CENTER_VERTICAL
         valueText.setPaddingRelative(valueText.paddingStart, valueText.paddingTop, 0, valueText.paddingBottom)

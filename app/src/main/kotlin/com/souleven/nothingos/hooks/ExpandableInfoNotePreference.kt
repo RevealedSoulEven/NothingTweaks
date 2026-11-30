@@ -26,6 +26,9 @@ class ExpandableInfoNotePreference @JvmOverloads constructor(
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
 
+        (holder.findViewById(android.R.id.title) as? TextView)
+            ?.setTextColor(context.getColor(R.color.menu_accent))
+
         val card = holder.itemView.findViewById<View>(R.id.info_note_card) ?: holder.itemView
         val summaryView = holder.findViewById(android.R.id.summary) as? TextView
         val arrow = holder.findViewById(R.id.expand_arrow) as? ImageView

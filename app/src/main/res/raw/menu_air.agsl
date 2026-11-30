@@ -5,9 +5,8 @@ uniform float scrollTravel;
 uniform float4 touchFlow; // Finger position and accumulated drag, in pixels.
 uniform float3 fabricTint;
 uniform float2 scrollClip;
-uniform float4 interfacePanel;
-uniform float4 devicePanel;
-uniform float4 toolsPanel;
+uniform int glassCount;
+uniform float glassRects[64]; // 16 glass panels, four floats each (l, t, r, b).
 
 float3 fabric(float2 xy) {
     float scale = max(min(viewport.x, viewport.y), 1.0);
@@ -52,9 +51,17 @@ bool insidePanel(float2 p, float4 rect) {
 half4 main(float2 pixel) {
     float4 rect = float4(0.0);
     if (pixel.y >= scrollClip.x && pixel.y < scrollClip.y) {
-        if (insidePanel(pixel, interfacePanel)) rect = interfacePanel;
-        else if (insidePanel(pixel, devicePanel)) rect = devicePanel;
-        else if (insidePanel(pixel, toolsPanel)) rect = toolsPanel;
+        for (int i = 0; i < 16; i++) {
+            if (i >= glassCount) {
+                break;
+            }
+            float4 panel = float4(glassRects[i * 4], glassRects[i * 4 + 1],
+                                  glassRects[i * 4 + 2], glassRects[i * 4 + 3]);
+            if (insidePanel(pixel, panel)) {
+                rect = panel;
+                break;
+            }
+        }
     }
     if (rect.z <= rect.x) return half4(half3(fabric(pixel)), 1.0);
 
@@ -69,26 +76,55 @@ half4 main(float2 pixel) {
     float2 normal = q.x > q.y ? float2(sign(local.x), 0.0) : float2(0.0, sign(local.y));
     if (max(q.x, q.y) > 0.0) normal = normalize(sign(local) * max(q, 0.0));
     float depth = -distanceToEdge / density;
-    float bevel = 1.0 - smoothstep(0.0, 15.0, depth);
+    // One thick lens for every card: curvature decays across a wide band so the refraction is
+    // visible over the whole pane, not just on a thin border. Short settings cards work their
+    // entire face; taller home panels cap the band so they keep their proportions.
+    float halfHeightDp = halfSize.y / density;
+    float shortSideDp = min(halfSize.x, halfSize.y) / density;
+    float bendExtent = clamp(shortSideDp * 0.92, 24.0, 64.0);
+    float bendStrength = 30.0;
+    float bevel = 1.0 - smoothstep(0.0, bendExtent, depth);
+    float slope = bevel * bevel;
     float rim = 1.0 - smoothstep(0.3, 1.6, depth);
 
-    // Magnify the transmitted image slightly, then bend it more strongly at the bevel.
-    float2 transmitted = center + local * 0.965 - normal * (19.0 * density * bevel);
-    float3 color = fabric(transmitted) * 0.56 + float3(0.060, 0.065, 0.072);
-    // Across the upper face the convex surface also catches a softer, wider reflection.
+    // Convex face: slight magnification, with the image pulled hard toward the centre as the
+    // surface rolls over at the lip.
+    float face = smoothstep(0.0, shortSideDp, depth);
+    float zoom = mix(1.0, 0.91, face);
+    float bendAmount = bendStrength * density * slope;
+    float2 transmitted = center + local * zoom - normal * bendAmount;
+    // Prismatic dispersion: blue bends harder than red, so each channel samples its own
+    // distance. Bright fabric folds split into faint spectral fringes along the curves.
+    float fringe = bendAmount * 0.17;
+    float3 refracted = float3(
+        fabric(transmitted + normal * fringe).r,
+        fabric(transmitted).g,
+        fabric(transmitted - normal * fringe).b
+    );
+    // Clear glass: it bends the fabric but never smokes it.
+    float3 color = refracted * 0.94 + float3(0.018, 0.019, 0.022);
+    // Across the upper face the convex surface also catches a softer, wider reflection. Short
+    // cards only pick up a hint of it so the row does not turn into a bright band.
+    float faceGain = mix(0.10, 0.27, smoothstep(28.0, 90.0, halfHeightDp));
     float fromTop = pixel.y - rect.y;
     float faceReflection = 1.0 - smoothstep(0.0, min(halfSize.y, 70.0 * density), fromTop);
     if (faceReflection > 0.0) {
         float2 sky = float2(center.x + local.x * 0.86, rect.y - 8.0 * density - 0.46 * fromTop);
-        color += fabric(sky) * (0.27 * faceReflection);
+        color += fabric(sky) * (faceGain * faceReflection);
     }
-    if (depth < 16.0) {
+    if (depth < bendExtent) {
+        float lip = slope;
         // Mirror light from the far side of the boundary into the curved inner lip.
         float2 outside = pixel + normal * ((2.0 * depth + 9.0) * density);
         float3 reflection = fabric(outside) * 0.70 + fabric(outside + normal * (17.0 * density)) * 0.30;
-        color += reflection * (1.45 * bevel + 0.70 * rim);
+        color += reflection * (1.45 * lip + 0.70 * rim);
         float glint = abs(dot(normal, float2(-0.62, -0.78)));
-        color += (0.055 * bevel + rim * (0.09 + 0.28 * glint * glint)) * float3(0.90, 0.95, 1.0);
+        color += (0.055 * lip + rim * (0.09 + 0.28 * glint * glint)) * float3(0.90, 0.95, 1.0);
+        // A thin spectral line right on the rolled edge, the way real glass separates white
+        // light into a faint prism rainbow where it turns through the lip.
+        float spectralPhase = dot(normal, float2(0.65, -0.76)) * 0.5 + 0.5;
+        float3 spectral = 0.5 + 0.5 * cos(6.28318 * (spectralPhase + float3(0.0, 0.33, 0.67)));
+        color += spectral * (rim * 0.13 + slope * 0.035);
     }
     return half4(half3(min(color, 1.0)), 1.0);
 }

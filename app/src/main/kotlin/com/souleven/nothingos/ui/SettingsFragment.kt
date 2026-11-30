@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -85,11 +86,62 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         wireEssentialKey()
         updateVolumeStepsSummary()
         updateHideStatusBarIconsSummary()
+        view?.post { styleVisibleRows() }
     }
 
     override fun onPause() {
         preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(this)
         super.onPause()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        view.setBackgroundColor(Color.TRANSPARENT)
+
+        val density = resources.displayMetrics.density
+        setDivider(null)
+        listView.apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            clipToPadding = false
+            setPadding(
+                paddingLeft,
+                (6 * density).toInt(),
+                paddingRight,
+                (26 * density).toInt()
+            )
+            addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+                override fun onChildViewAttachedToWindow(child: View) {
+                    child.post { styleRow(child) }
+                }
+
+                override fun onChildViewDetachedFromWindow(child: View) = Unit
+            })
+            post { styleVisibleRows() }
+        }
+    }
+
+    fun glassRows(): List<View> {
+        if (!isAdded || view == null) return emptyList()
+        val list = listView
+        return (0 until list.childCount)
+            .mapNotNull { list.getChildAt(it) }
+            .filter { it.tag != CATEGORY_TAG }
+    }
+
+    private fun styleVisibleRows() {
+        val list = listView ?: return
+        for (index in 0 until list.childCount) {
+            styleRow(list.getChildAt(index))
+        }
+    }
+
+    private fun styleRow(row: View) {
+        val ctx = context ?: return
+        row.findViewById<TextView>(android.R.id.title)?.typeface = Fonts.display(ctx)
+        row.findViewById<TextView>(android.R.id.summary)?.typeface = Fonts.body(ctx)
+        row.findViewById<TextView>(R.id.seekbar_value)?.typeface = Fonts.mono(ctx)
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
@@ -151,6 +203,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             }
             ctx.sendBroadcast(intent)
         } catch (_: Throwable) {}
+        view?.post { styleVisibleRows() }
     }
 
     private fun requireRebootOnEnable(preferenceKey: String) {
@@ -168,6 +221,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
     companion object {
         const val ARG_CATEGORY = "menu_category"
+        private const val CATEGORY_TAG = "nothingCategoryHeading"
     }
 
     private fun wireFingerprintDependencies() {

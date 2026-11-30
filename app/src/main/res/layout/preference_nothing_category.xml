@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="23dp"
+    android:layout_marginTop="10dp"
+    android:layout_marginEnd="23dp"
+    android:layout_marginBottom="8dp"
+    android:tag="nothingCategoryHeading"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:textAppearance="@style/TextAppearance.Nothing.DetailHeading"
+        android:textColor="@color/menu_ink_state" />
+
+</LinearLayout>

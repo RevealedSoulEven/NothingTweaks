@@ -4,9 +4,11 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RuntimeShader
+import android.graphics.Shader
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -18,14 +20,26 @@ import kotlin.random.Random
 
 // draws the fabric and its refraction
 class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) {
-    private val air = RuntimeShader(resources.openRawResource(R.raw.menu_air).bufferedReader().use { it.readText() })
+    // if shader breaks, fall back to a plain gradient
+    private val air: RuntimeShader? = try {
+        RuntimeShader(resources.openRawResource(R.raw.menu_air).bufferedReader().use { it.readText() })
+    } catch (t: Throwable) {
+        null
+    }
     private val paint = Paint().apply { shader = air }
+    private val fallbackPaint = Paint().apply {
+        shader = LinearGradient(
+            0f, 0f, 0f, 1080f,
+            Color.rgb(26, 28, 26), Color.rgb(7, 8, 7), Shader.TileMode.CLAMP
+        )
+    }
     private val origin = IntArray(2)
     private val position = IntArray(2)
     private val visibleViewport = Rect()
-    private val rect = FloatArray(4)
-    private val panelUniforms = arrayOf("interfacePanel", "devicePanel", "toolsPanel")
-    private var panels: List<View> = emptyList()
+    private val panelSlots = 16
+    private val panelValues = FloatArray(panelSlots * 4)
+    private var panelSource: (() -> List<View>)? = null
+    private var livePanels = false
     private var viewportView: View? = null
     private val tint = FabricTint()
     private var pointerId = MotionEvent.INVALID_POINTER_ID
@@ -40,9 +54,15 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     private val geometryChanged = ViewTreeObserver.OnScrollChangedListener { refreshGeometry() }
     private val layoutChanged = ViewTreeObserver.OnGlobalLayoutListener { refreshGeometry() }
 
-    fun followPanels(viewport: View, panels: List<View>) {
+    fun followPanels(viewport: View?, source: () -> List<View>, live: Boolean = false) {
         viewportView = viewport
-        this.panels = panels
+        panelSource = source
+        livePanels = live
+        refreshGeometry()
+    }
+
+    fun clearPanels() {
+        panelSource = null
         refreshGeometry()
     }
 
@@ -123,33 +143,37 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        air.setFloatUniform("viewport", w.toFloat(), h.toFloat())
-        air.setFloatUniform("density", resources.displayMetrics.density)
+        air?.setFloatUniform("viewport", w.toFloat(), h.toFloat())
+        air?.setFloatUniform("density", resources.displayMetrics.density)
     }
 
     override fun onDraw(canvas: Canvas) {
         if (!canvas.isHardwareAccelerated || width == 0 || height == 0) return
+        if (air == null) {
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fallbackPaint)
+            return
+        }
         val motionEnabled = ValueAnimator.areAnimatorsEnabled()
         val animate = motionEnabled && hasWindowFocus() && isShown && windowVisibility == VISIBLE
         val now = SystemClock.uptimeMillis()
         val dt = if (animate && previousFrame != 0L) (now - previousFrame).coerceAtMost(100L) / 1000f else 0f
         previousFrame = if (animate) now else 0L
         elapsed = (elapsed + dt * 0.82f) % 6.2831855f
-        air.setFloatUniform("phase", elapsed)
+        air?.setFloatUniform("phase", elapsed)
         tint.update(air, dt)
 
         if (!motionEnabled) clearGesture()
         val decay = exp(-dt * 3.8f)
         dragX *= decay
         dragY *= decay
-        air.setFloatUniform("touchFlow", fingerX, fingerY, dragX, dragY)
+        air?.setFloatUniform("touchFlow", fingerX, fingerY, dragX, dragY)
         val scale = minOf(width, height).toFloat()
         val travel = if (motionEnabled) ((viewportView?.scrollY ?: 0) + headerTravel) / scale * 0.24f else 0f
-        air.setFloatUniform("scrollTravel", travel)
-        if (geometryDirty) updatePanelUniforms()
+        air?.setFloatUniform("scrollTravel", travel)
+        if (geometryDirty || livePanels) updatePanelUniforms()
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
         if (animate) {
-            if (pointerId != MotionEvent.INVALID_POINTER_ID) postInvalidateOnAnimation()
+            if (pointerId != MotionEvent.INVALID_POINTER_ID || livePanels) postInvalidateOnAnimation()
             else postInvalidateDelayed(24L)
         }
     }
@@ -157,25 +181,33 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     private fun updatePanelUniforms() {
         geometryDirty = false
         getLocationInWindow(origin)
-        viewportView?.let { viewport ->
+        val viewport = viewportView
+        if (viewport != null) {
             viewport.getLocationInWindow(position)
             val top = (position[1] - origin[1] - viewport.scrollY).toFloat()
             if (!viewport.getLocalVisibleRect(visibleViewport)) visibleViewport.setEmpty()
-            air.setFloatUniform("scrollClip", top + visibleViewport.top, top + visibleViewport.bottom)
+            air?.setFloatUniform("scrollClip", top + visibleViewport.top, top + visibleViewport.bottom)
+        } else {
+            air?.setFloatUniform("scrollClip", 0f, height.toFloat())
         }
-        for (index in panelUniforms.indices) {
-            val panel = panels.getOrNull(index)
-            if (panel == null) {
-                rect.fill(0f)
-            } else {
-                panel.getLocationInWindow(position)
-                rect[0] = (position[0] - origin[0]).toFloat()
-                rect[1] = (position[1] - origin[1]).toFloat()
-                rect[2] = rect[0] + panel.width
-                rect[3] = rect[1] + panel.height
-            }
-            air.setFloatUniform(panelUniforms[index], rect[0], rect[1], rect[2], rect[3])
+
+        var count = 0
+        for (panel in panelSource?.invoke().orEmpty()) {
+            if (count >= panelSlots) break
+            if (panel.width <= 0 || panel.height <= 0) continue
+            if (panel.visibility != View.VISIBLE || !panel.isShown) continue
+            panel.getLocationInWindow(position)
+            val left = (position[0] - origin[0]).toFloat()
+            val top = (position[1] - origin[1]).toFloat()
+            val index = count * 4
+            panelValues[index] = left
+            panelValues[index + 1] = top
+            panelValues[index + 2] = left + panel.width
+            panelValues[index + 3] = top + panel.height
+            count++
         }
+        air?.setFloatUniform("glassRects", panelValues)
+        air?.setIntUniform("glassCount", count)
     }
 }
 
@@ -187,7 +219,7 @@ private class FabricTint {
     private var age = 0f
     private val hsv = floatArrayOf(start, 0.75f, 1f)
 
-    fun update(shader: RuntimeShader, dt: Float) {
+    fun update(shader: RuntimeShader?, dt: Float) {
         age += dt
         if (age >= duration) {
             age -= duration
@@ -199,7 +231,7 @@ private class FabricTint {
         val eased = t * t * (3f - 2f * t)
         hsv[0] = (start + span * eased + 360f) % 360f
         val rgb = Color.HSVToColor(hsv)
-        shader.setFloatUniform("fabricTint", Color.red(rgb) / 255f, Color.green(rgb) / 255f, Color.blue(rgb) / 255f)
+        shader?.setFloatUniform("fabricTint", Color.red(rgb) / 255f, Color.green(rgb) / 255f, Color.blue(rgb) / 255f)
     }
 
     private fun nextSpan(): Float {

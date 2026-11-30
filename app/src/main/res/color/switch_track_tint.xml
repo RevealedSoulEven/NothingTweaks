@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:color="@color/menu_accent_muted"
+        android:state_checked="true"
+        android:state_enabled="false" />
+    <item
+        android:color="#26FFFFFF"
+        android:state_enabled="false" />
+    <item
+        android:color="@color/menu_accent_track"
+        android:state_checked="true" />
+    <item android:color="#26FFFFFF" />
+</selector>
