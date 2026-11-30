@@ -39,6 +39,7 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     private val panelSlots = 16
     private val panelValues = FloatArray(panelSlots * 4)
     private var panelSource: (() -> List<View>)? = null
+    private var fixedSource: (() -> List<View>)? = null
     private var livePanels = false
     private var viewportView: View? = null
     private val tint = FabricTint()
@@ -54,15 +55,22 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     private val geometryChanged = ViewTreeObserver.OnScrollChangedListener { refreshGeometry() }
     private val layoutChanged = ViewTreeObserver.OnGlobalLayoutListener { refreshGeometry() }
 
-    fun followPanels(viewport: View?, source: () -> List<View>, live: Boolean = false) {
+    fun followPanels(
+        viewport: View?,
+        source: () -> List<View>,
+        live: Boolean = false,
+        fixed: (() -> List<View>)? = null
+    ) {
         viewportView = viewport
         panelSource = source
         livePanels = live
+        fixedSource = fixed
         refreshGeometry()
     }
 
     fun clearPanels() {
         panelSource = null
+        fixedSource = null
         refreshGeometry()
     }
 
@@ -192,10 +200,11 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         }
 
         var count = 0
-        for (panel in panelSource?.invoke().orEmpty()) {
-            if (count >= panelSlots) break
-            if (panel.width <= 0 || panel.height <= 0) continue
-            if (panel.visibility != View.VISIBLE || !panel.isShown) continue
+
+        fun add(panel: View?): Int {
+            if (panel == null || count >= panelSlots) return count
+            if (panel.width <= 0 || panel.height <= 0) return count
+            if (panel.visibility != View.VISIBLE || !panel.isShown) return count
             panel.getLocationInWindow(position)
             val left = (position[0] - origin[0]).toFloat()
             val top = (position[1] - origin[1]).toFloat()
@@ -205,9 +214,16 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
             panelValues[index + 2] = left + panel.width
             panelValues[index + 3] = top + panel.height
             count++
+            return count
         }
+
+        fixedSource?.invoke()?.forEach { add(it) }
+        val fixedCount = count
+        panelSource?.invoke()?.forEach { add(it) }
+
         air?.setFloatUniform("glassRects", panelValues)
         air?.setIntUniform("glassCount", count)
+        air?.setIntUniform("fixedCount", fixedCount)
     }
 }
 

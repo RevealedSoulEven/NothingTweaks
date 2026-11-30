@@ -6,6 +6,7 @@ uniform float4 touchFlow; // Finger position and accumulated drag, in pixels.
 uniform float3 fabricTint;
 uniform float2 scrollClip;
 uniform int glassCount;
+uniform int fixedCount;       // leading panels that ignore scrollClip (toolbar lenses).
 uniform float glassRects[64]; // 16 glass panels, four floats each (l, t, r, b).
 
 float3 fabric(float2 xy) {
@@ -50,17 +51,16 @@ bool insidePanel(float2 p, float4 rect) {
 
 half4 main(float2 pixel) {
     float4 rect = float4(0.0);
-    if (pixel.y >= scrollClip.x && pixel.y < scrollClip.y) {
-        for (int i = 0; i < 16; i++) {
-            if (i >= glassCount) {
-                break;
-            }
-            float4 panel = float4(glassRects[i * 4], glassRects[i * 4 + 1],
-                                  glassRects[i * 4 + 2], glassRects[i * 4 + 3]);
-            if (insidePanel(pixel, panel)) {
-                rect = panel;
-                break;
-            }
+    bool inViewport = pixel.y >= scrollClip.x && pixel.y < scrollClip.y;
+    for (int i = 0; i < 16; i++) {
+        if (i >= glassCount) {
+            break;
+        }
+        float4 panel = float4(glassRects[i * 4], glassRects[i * 4 + 1],
+                              glassRects[i * 4 + 2], glassRects[i * 4 + 3]);
+        if ((i < fixedCount || inViewport) && insidePanel(pixel, panel)) {
+            rect = panel;
+            break;
         }
     }
     if (rect.z <= rect.x) return half4(half3(fabric(pixel)), 1.0);
@@ -76,21 +76,20 @@ half4 main(float2 pixel) {
     float2 normal = q.x > q.y ? float2(sign(local.x), 0.0) : float2(0.0, sign(local.y));
     if (max(q.x, q.y) > 0.0) normal = normalize(sign(local) * max(q, 0.0));
     float depth = -distanceToEdge / density;
-    // One thick lens for every card: curvature decays across a wide band so the refraction is
-    // visible over the whole pane, not just on a thin border. Short settings cards work their
-    // entire face; taller home panels cap the band so they keep their proportions.
+    // One thick lens for every card: the curvature falls off over a tight, evenly proportioned
+    // band so the refraction reads as a rim of glass rather than a warp across the whole pane.
     float halfHeightDp = halfSize.y / density;
     float shortSideDp = min(halfSize.x, halfSize.y) / density;
-    float bendExtent = clamp(shortSideDp * 0.92, 24.0, 64.0);
-    float bendStrength = 30.0;
+    float bendExtent = clamp(shortSideDp * 0.55, 14.0, 34.0);
+    float bendStrength = 20.0;
     float bevel = 1.0 - smoothstep(0.0, bendExtent, depth);
     float slope = bevel * bevel;
     float rim = 1.0 - smoothstep(0.3, 1.6, depth);
 
-    // Convex face: slight magnification, with the image pulled hard toward the centre as the
+    // Convex face: slight magnification, with the image pulled toward the centre as the
     // surface rolls over at the lip.
     float face = smoothstep(0.0, shortSideDp, depth);
-    float zoom = mix(1.0, 0.91, face);
+    float zoom = mix(1.0, 0.95, face);
     float bendAmount = bendStrength * density * slope;
     float2 transmitted = center + local * zoom - normal * bendAmount;
     // Prismatic dispersion: blue bends harder than red, so each channel samples its own

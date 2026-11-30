@@ -48,7 +48,6 @@ class MainActivity : AppCompatActivity() {
         val appBar = findViewById<AppBarLayout>(R.id.app_bar)
         val header = findViewById<CollapsingToolbarLayout>(R.id.collapsing_toolbar)
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        // Keep the fabric visible underneath Material's pinned toolbar at every scroll offset.
         appBar.background = null
         header.contentScrim = null
         header.statusBarScrim = null
@@ -56,7 +55,7 @@ class MainActivity : AppCompatActivity() {
         expandedHeaderHeight = header.layoutParams.height
         homeHeaderExpanded = savedInstanceState?.getBoolean("home_header_expanded", true) ?: true
         toolbar.inflateMenu(R.menu.main_menu)
-        toolbar.post { toolbar.findViewById<View>(R.id.action_restart)?.setBackgroundResource(R.drawable.menu_toolbar_lens) }
+        toolbar.post { toolbar.findViewById<View>(R.id.action_restart)?.setBackgroundResource(R.drawable.menu_action_lens) }
 
         CoroutineScope(Dispatchers.Main).launch {
             val hasRoot = withContext(Dispatchers.IO) {
@@ -95,8 +94,10 @@ class MainActivity : AppCompatActivity() {
         val sections = findViewById<LinearLayout>(R.id.menu_sections)
         bindCategoryMenu(sections, ::openCategory)
         menuAir = findViewById(R.id.menu_air)
-        homePanels = sections.children.map { it.findViewById<View>(R.id.section_rows) }.toList()
-        menuAir.followPanels(findViewById(R.id.content_scroll), { homePanels })
+        homePanels = sections.children.map { it.findViewById<View>(R.id.section_rows) }.toList() +
+            listOf(R.id.btn_github_project, R.id.btn_report_bug, R.id.btn_request_feature)
+                .mapNotNull { findViewById<View>(it) }
+        menuAir.followPanels(findViewById(R.id.content_scroll), { homePanels }, fixed = ::toolbarGlass)
         appBar.addOnOffsetChangedListener(
             AppBarLayout.OnOffsetChangedListener { _, offset -> menuAir.onHeaderOffsetChanged(offset) }
         )
@@ -137,15 +138,12 @@ class MainActivity : AppCompatActivity() {
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         home.visibility = if (detailOpen) View.GONE else View.VISIBLE
         detail.visibility = if (detailOpen) View.VISIBLE else View.GONE
-        // The fabric is the backdrop for both the menu and the category screens.
         menuAir.visibility = View.VISIBLE
         if (detailOpen) {
-            // Every preference card is its own pane of glass: hand the live row views to the
-            // fabric shader so they refract exactly like the home page cards.
             val detailFragment = supportFragmentManager.findFragmentById(R.id.settings_container) as? SettingsFragment
-            menuAir.followPanels(detailFragment?.listView, { detailFragment?.glassRows().orEmpty() }, true)
+            menuAir.followPanels(detailFragment?.listView, { detailFragment?.glassRows().orEmpty() }, true, fixed = ::toolbarGlass)
         } else {
-            menuAir.followPanels(home, { homePanels })
+            menuAir.followPanels(home, { homePanels }, fixed = ::toolbarGlass)
         }
         val header = findViewById<CollapsingToolbarLayout>(R.id.collapsing_toolbar)
         if (detailOpen != showingDetailHeader) {
@@ -154,8 +152,6 @@ class MainActivity : AppCompatActivity() {
             val params = header.layoutParams
             params.height = if (detailOpen) toolbar.layoutParams.height else expandedHeaderHeight
             header.layoutParams = params
-            // Category screens show their own large heading in the list, so the pinned
-            // toolbar only needs the back arrow.
             toolbar.title = null
             if (!detailOpen) header.title = getString(R.string.app_name)
             findViewById<AppBarLayout>(R.id.app_bar).setExpanded(detailOpen || homeHeaderExpanded, false)
@@ -191,8 +187,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Re-check on resume so toggling the module in LSPosed is reflected without a
-        // full app restart being strictly necessary.
         bindStatusBanner()
     }
 
@@ -241,6 +235,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.footer_dev_handle).typeface = display
         findViewById<TextView>(R.id.footer_version).typeface = mono
     }
+
+    private fun toolbarGlass(): List<View> = listOfNotNull(findViewById(R.id.action_restart))
 
     private fun bindFooter() {
         val githubUrl = getString(R.string.about_source_url)
