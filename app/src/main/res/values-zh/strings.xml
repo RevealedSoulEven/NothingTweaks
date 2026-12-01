@@ -26,6 +26,8 @@
     <string name="dialog_select_app">选择应用</string>
     <string name="search_apps">搜索应用…</string>
     <string name="no_apps_found">未找到应用</string>
+    <string name="search_features">搜索功能</string>
+    <string name="no_features_found">没有匹配的功能</string>
 
     <!-- Lockscreen -->
     <string name="cat_lockscreen">锁屏</string>
@@ -242,4 +244,9 @@
     <string name="about_feature_summary">提出新想法或功能需求</string>
     <string name="about_feature_url" formatted="false">https://github.com/RevealedSoulEven/NothingTweaks/issues/new?labels=enhancement&amp;title=%28feat%29+</string>
     <string name="about_tagline">为 Nothing OS 倾心❤打造</string>
+    <string name="app_version_line">Nothing Tweaks v%1$s</string>
+    <string name="toast_root_required">未授予 Root 权限</string>
+    <string name="toast_browser_unavailable">无法打开浏览器</string>
+    <string name="toast_settings_scope">已集成到设置中。（请确保在 LSPosed 作用域中勾选“设置”）</string>
+    <string name="toast_reboot_required">请重启手机以启用此功能。</string>
 </resources>

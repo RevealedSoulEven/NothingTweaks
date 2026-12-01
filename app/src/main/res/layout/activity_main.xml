@@ -50,12 +50,41 @@
                         android:id="@+id/toolbar"
                         android:layout_width="match_parent"
                         android:layout_height="?attr/actionBarSize"
-                        android:paddingEnd="8dp"
+                        android:paddingEnd="14dp"
                         android:background="@android:color/transparent"
                         app:layout_collapseMode="pin"
                         app:contentInsetStart="22dp"
                         app:navigationIconTint="@android:color/white"
-                        app:titleTextColor="@android:color/white" />
+                        app:titleTextColor="@android:color/white">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end|center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageButton
+                                android:id="@+id/action_search"
+                                android:layout_width="42dp"
+                                android:layout_height="42dp"
+                                android:layout_marginEnd="15dp"
+                                android:background="@drawable/menu_action_lens"
+                                android:contentDescription="@string/search_features"
+                                android:scaleType="center"
+                                android:src="@drawable/ic_search"
+                                app:tint="@color/menu_ink" />
+
+                            <ImageButton
+                                android:id="@+id/action_restart"
+                                android:layout_width="42dp"
+                                android:layout_height="42dp"
+                                android:background="@drawable/menu_action_lens"
+                                android:contentDescription="@string/restart_txt"
+                                android:scaleType="center"
+                                android:src="@drawable/ic_restart"
+                                app:tint="@color/menu_ink" />
+                        </LinearLayout>
+                    </com.google.android.material.appbar.MaterialToolbar>
                 </com.google.android.material.appbar.CollapsingToolbarLayout>
             </com.google.android.material.appbar.AppBarLayout>
 

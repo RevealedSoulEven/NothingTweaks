@@ -58,6 +58,7 @@
         <item name="android:textAppearanceLarge">@style/TextAppearance.Nothing.TitleLarge</item>
 
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.Nothing</item>
+        <item name="actionButtonStyle">@style/Widget.NothingTweaks.ActionButton</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.Nothing.MaterialAlertDialog</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Nothing.MaterialAlertDialog</item>
 
@@ -95,6 +96,11 @@
 
     <style name="ShapeAppearance.Nothing.Dialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
         <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="Widget.NothingTweaks.ActionButton" parent="Widget.AppCompat.ActionButton">
+        <item name="android:minWidth">60dp</item>
+        <item name="android:minHeight">56dp</item>
     </style>
 
     <style name="Widget.Nothing.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">

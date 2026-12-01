@@ -26,6 +26,8 @@
     <string name="dialog_select_app">Select Application</string>
     <string name="search_apps">Search apps…</string>
     <string name="no_apps_found">No apps found</string>
+    <string name="search_features">Search features</string>
+    <string name="no_features_found">No matching features</string>
 
     <!-- Lockscreen -->
     <string name="cat_lockscreen">Lockscreen</string>

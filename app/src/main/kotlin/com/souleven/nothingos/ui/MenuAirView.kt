@@ -39,6 +39,7 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     private val panelValues = FloatArray(panelSlots * 4)
     private var panelSource: (() -> List<View>)? = null
     private var fixedSource: (() -> List<View>)? = null
+    private var fixedSize = 0f
     private var livePanels = false
     private var viewportView: View? = null
     private val tint = FabricTint()
@@ -56,12 +57,14 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         viewport: View?,
         source: () -> List<View>,
         live: Boolean = false,
-        fixed: (() -> List<View>)? = null
+        fixed: (() -> List<View>)? = null,
+        fixedSize: Float = 0f
     ) {
         viewportView = viewport
         panelSource = source
         livePanels = live
         fixedSource = fixed
+        this.fixedSize = fixedSize
         refreshGeometry()
     }
 
@@ -198,25 +201,48 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
 
         var count = 0
 
-        fun add(panel: View?): Int {
+        fun add(panel: View?, isFixed: Boolean): Int {
             if (panel == null || count >= panelSlots) return count
             if (panel.width <= 0 || panel.height <= 0) return count
             if (panel.visibility != View.VISIBLE || !panel.isShown) return count
             panel.getLocationInWindow(position)
-            val left = (position[0] - origin[0]).toFloat()
-            val top = (position[1] - origin[1]).toFloat()
+            val x = (position[0] - origin[0]).toFloat()
+            val y = (position[1] - origin[1]).toFloat()
+            val w = panel.width.toFloat()
+            val h = panel.height.toFloat()
+            val left: Float
+            val top: Float
+            val right: Float
+            val bottom: Float
+            if (isFixed && fixedSize > 0f) {
+                val padStart = panel.paddingStart.toFloat()
+                val padTop = panel.paddingTop.toFloat()
+                val contentW = (w - padStart - panel.paddingEnd.toFloat()).coerceAtLeast(0f)
+                val contentH = (h - padTop - panel.paddingBottom.toFloat()).coerceAtLeast(0f)
+                val side = minOf(fixedSize, contentW, contentH)
+                left = x + padStart + (contentW - side) * 0.5f
+                top = y + padTop + (contentH - side) * 0.5f
+                right = left + side
+                bottom = top + side
+            } else {
+                left = x
+                top = y
+                right = x + w
+                bottom = y + h
+            }
+            if (right <= left || bottom <= top) return count
             val index = count * 4
             panelValues[index] = left
             panelValues[index + 1] = top
-            panelValues[index + 2] = left + panel.width
-            panelValues[index + 3] = top + panel.height
+            panelValues[index + 2] = right
+            panelValues[index + 3] = bottom
             count++
             return count
         }
 
-        fixedSource?.invoke()?.forEach { add(it) }
+        fixedSource?.invoke()?.forEach { add(it, true) }
         val fixedCount = count
-        panelSource?.invoke()?.forEach { add(it) }
+        panelSource?.invoke()?.forEach { add(it, false) }
 
         air?.setFloatUniform("glassRects", panelValues)
         air?.setIntUniform("glassCount", count)

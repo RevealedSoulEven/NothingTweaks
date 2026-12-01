@@ -26,6 +26,8 @@
     <string name="dialog_select_app">Выберите приложение</string>
     <string name="search_apps">Поиск приложений…</string>
     <string name="no_apps_found">Приложения не найдены</string>
+    <string name="search_features">Поиск функций</string>
+    <string name="no_features_found">Подходящие функции не найдены</string>
 
     <!-- Lockscreen -->
     <string name="cat_lockscreen">Экран блокировки</string>
@@ -242,4 +244,9 @@
     <string name="about_feature_summary">Предложить новые идеи или функции</string>
     <string name="about_feature_url" formatted="false">https://github.com/RevealedSoulEven/NothingTweaks/issues/new?labels=enhancement&amp;title=%28feat%29+</string>
     <string name="about_tagline">Сделано с ❤ для Nothing OS</string>
+    <string name="app_version_line">Nothing Tweaks v%1$s</string>
+    <string name="toast_root_required">Разрешение root не предоставлено</string>
+    <string name="toast_browser_unavailable">Не удалось открыть браузер</string>
+    <string name="toast_settings_scope">Интегрировано в Настройки. (Убедитесь, что \'Настройки\' отмечены в области видимости LSPosed)</string>
+    <string name="toast_reboot_required">Перезагрузите телефон, чтобы включить эту функцию.</string>
 </resources>

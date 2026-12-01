@@ -54,11 +54,26 @@ class MainActivity : AppCompatActivity() {
         toolbar.background = null
         expandedHeaderHeight = header.layoutParams.height
         homeHeaderExpanded = savedInstanceState?.getBoolean("home_header_expanded", true) ?: true
-        toolbar.inflateMenu(R.menu.main_menu)
-        toolbar.post { toolbar.findViewById<View>(R.id.action_restart)?.setBackgroundResource(R.drawable.menu_action_lens) }
+        var hasRoot = false
+        findViewById<View>(R.id.action_search).setOnClickListener {
+            showFeatureSearch(this@MainActivity, ::openFeature)
+        }
+        findViewById<View>(R.id.action_restart).setOnClickListener {
+            if (hasRoot) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill systemui; pkill launcher; pkill -f com.google.android.inputmethod.latin"))
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+            } else {
+                Toast.makeText(this@MainActivity, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
+            }
+        }
 
         CoroutineScope(Dispatchers.Main).launch {
-            val hasRoot = withContext(Dispatchers.IO) {
+            hasRoot = withContext(Dispatchers.IO) {
                 try {
                     val process = Runtime.getRuntime().exec(arrayOf("su", "-c", "id"))
                     process.waitFor() == 0
@@ -66,38 +81,22 @@ class MainActivity : AppCompatActivity() {
                     false
                 }
             }
-            if (hasRoot) {
-                toolbar.setOnMenuItemClickListener { item ->
-                    if (item.itemId == R.id.action_restart) {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            try {
-                                Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill systemui; pkill launcher; pkill -f com.google.android.inputmethod.latin"))
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
-                        }
-                        true
-                    } else false
-                }
-            } else {
-                toolbar.setOnMenuItemClickListener { item ->
-                    if (item.itemId == R.id.action_restart) {
-                        Toast.makeText(this@MainActivity, R.string.toast_root_required, Toast.LENGTH_SHORT).show()
-                        true
-                    } else false
-                }
-            }
         }
 
         applyInsets()
         bindFooter()
         val sections = findViewById<LinearLayout>(R.id.menu_sections)
-        bindCategoryMenu(sections, ::openCategory)
+        bindCategoryMenu(sections) { openCategory(it) }
         menuAir = findViewById(R.id.menu_air)
         homePanels = sections.children.map { it.findViewById<View>(R.id.section_rows) }.toList() +
             listOf(R.id.btn_github_project, R.id.btn_report_bug, R.id.btn_request_feature)
                 .mapNotNull { findViewById<View>(it) }
-        menuAir.followPanels(findViewById(R.id.content_scroll), { homePanels }, fixed = ::toolbarGlass)
+        menuAir.followPanels(
+            findViewById(R.id.content_scroll),
+            { homePanels },
+            fixed = ::toolbarGlass,
+            fixedSize = toolbarLensDiameterPx()
+        )
         appBar.addOnOffsetChangedListener(
             AppBarLayout.OnOffsetChangedListener { _, _ -> menuAir.refreshGeometry() }
         )
@@ -114,7 +113,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun openCategory(key: String) {
+    private fun openCategory(key: String, scrollKey: String? = null) {
         val manager = supportFragmentManager
         val home = findViewById<View>(R.id.content_scroll)
         if (manager.isStateSaved || home.visibility != View.VISIBLE) return
@@ -122,13 +121,29 @@ class MainActivity : AppCompatActivity() {
         homeHeaderExpanded = -appBar.top * 2 <= appBar.totalScrollRange
         home.visibility = View.GONE
         val detail = SettingsFragment().apply {
-            arguments = Bundle().apply { putString(SettingsFragment.ARG_CATEGORY, key) }
+            arguments = Bundle().apply {
+                putString(SettingsFragment.ARG_CATEGORY, key)
+                if (scrollKey != null) putString(SettingsFragment.ARG_SCROLL_KEY, scrollKey)
+            }
         }
         manager.beginTransaction()
             .setReorderingAllowed(true)
             .replace(R.id.settings_container, detail)
             .addToBackStack(key)
             .commit()
+    }
+
+    private fun openFeature(entry: FeatureEntry) {
+        val manager = supportFragmentManager
+        val current = manager.findFragmentById(R.id.settings_container) as? SettingsFragment
+        if (current != null && current.categoryKey == entry.categoryKey) {
+            current.scrollToPreferenceKey(entry.key)
+            return
+        }
+        if (manager.backStackEntryCount > 0 && !manager.isStateSaved) {
+            manager.popBackStackImmediate()
+        }
+        openCategory(entry.categoryKey, entry.key)
     }
 
     private fun updateMenuVisibility(animate: Boolean) {
@@ -141,9 +156,20 @@ class MainActivity : AppCompatActivity() {
         menuAir.visibility = View.VISIBLE
         if (detailOpen) {
             val detailFragment = supportFragmentManager.findFragmentById(R.id.settings_container) as? SettingsFragment
-            menuAir.followPanels(detailFragment?.listView, { detailFragment?.glassRows().orEmpty() }, true, fixed = ::toolbarGlass)
+            menuAir.followPanels(
+                detailFragment?.listView,
+                { detailFragment?.glassRows().orEmpty() },
+                true,
+                fixed = ::toolbarGlass,
+                fixedSize = toolbarLensDiameterPx()
+            )
         } else {
-            menuAir.followPanels(home, { homePanels }, fixed = ::toolbarGlass)
+            menuAir.followPanels(
+                home,
+                { homePanels },
+                fixed = ::toolbarGlass,
+                fixedSize = toolbarLensDiameterPx()
+            )
         }
         val header = findViewById<CollapsingToolbarLayout>(R.id.collapsing_toolbar)
         if (detailOpen != showingDetailHeader) {
@@ -236,7 +262,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.footer_version).typeface = mono
     }
 
-    private fun toolbarGlass(): List<View> = listOfNotNull(findViewById(R.id.action_restart))
+    private fun toolbarGlass(): List<View> = listOfNotNull(
+        findViewById(R.id.action_search),
+        findViewById(R.id.action_restart)
+    )
+
+    private fun toolbarLensDiameterPx(): Float = 42f * resources.displayMetrics.density
 
     private fun bindFooter() {
         val githubUrl = getString(R.string.about_source_url)

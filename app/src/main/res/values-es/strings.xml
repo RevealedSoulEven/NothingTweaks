@@ -26,6 +26,8 @@
     <string name="dialog_select_app">Seleccionar aplicación</string>
     <string name="search_apps">Buscar aplicaciones…</string>
     <string name="no_apps_found">No se encontraron aplicaciones</string>
+    <string name="search_features">Buscar funciones</string>
+    <string name="no_features_found">No hay funciones coincidentes</string>
 
     <!-- Lockscreen -->
     <string name="cat_lockscreen">Pantalla de bloqueo</string>
@@ -242,4 +244,9 @@
     <string name="about_feature_summary">Sugerir nuevas ideas o peticiones de funciones</string>
     <string name="about_feature_url" formatted="false">https://github.com/RevealedSoulEven/NothingTweaks/issues/new?labels=enhancement&amp;title=%28feat%29+</string>
     <string name="about_tagline">Hecho con ❤ para Nothing OS</string>
+    <string name="app_version_line">Nothing Tweaks v%1$s</string>
+    <string name="toast_root_required">Permiso de root no concedido</string>
+    <string name="toast_browser_unavailable">No se puede abrir el navegador</string>
+    <string name="toast_settings_scope">Integrado en Ajustes. (Asegúrate de que \'Ajustes\' esté marcado en el ámbito de LSPosed)</string>
+    <string name="toast_reboot_required">Reinicia tu teléfono para activar esta función.</string>
 </resources>

@@ -119,6 +119,9 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
                 override fun onChildViewDetachedFromWindow(child: View) = Unit
             })
             post { styleVisibleRows() }
+            arguments?.getString(ARG_SCROLL_KEY)?.let { key ->
+                post { scrollToPreference(key) }
+            }
         }
     }
 
@@ -221,7 +224,14 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
     companion object {
         const val ARG_CATEGORY = "menu_category"
+        const val ARG_SCROLL_KEY = "menu_scroll_key"
         private const val CATEGORY_TAG = "nothingCategoryHeading"
+    }
+
+    val categoryKey: String? get() = arguments?.getString(ARG_CATEGORY)
+
+    fun scrollToPreferenceKey(key: String?) {
+        if (key != null) scrollToPreference(key)
     }
 
     private fun wireFingerprintDependencies() {

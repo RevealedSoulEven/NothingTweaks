@@ -26,6 +26,8 @@
     <string name="dialog_select_app">Uygulama Seç</string>
     <string name="search_apps">Uygulama ara…</string>
     <string name="no_apps_found">Uygulama bulunamadı</string>
+    <string name="search_features">Özellik ara</string>
+    <string name="no_features_found">Eşleşen özellik yok</string>
 
     <!-- Lockscreen -->
     <string name="cat_lockscreen">Kilit Ekranı</string>
@@ -242,4 +244,9 @@
     <string name="about_feature_summary">Yeni fikirler veya özellik istekleri önerin</string>
     <string name="about_feature_url" formatted="false">https://github.com/RevealedSoulEven/NothingTweaks/issues/new?labels=enhancement&amp;title=%28feat%29+</string>
     <string name="about_tagline">Nothing OS için ❤ ile yapıldı</string>
+    <string name="app_version_line">Nothing Tweaks v%1$s</string>
+    <string name="toast_root_required">Root izni verilmedi</string>
+    <string name="toast_browser_unavailable">Tarayıcı açılamıyor</string>
+    <string name="toast_settings_scope">Ayarlar\'a entegre edildi. (LSPosed kapsamında \'Ayarlar\'ın işaretli olduğundan emin olun)</string>
+    <string name="toast_reboot_required">Bu özelliği etkinleştirmek için lütfen telefonunuzu yeniden başlatın.</string>
 </resources>

@@ -26,6 +26,8 @@
     <string name="dialog_select_app">एप्लिकेशन चुनें</string>
     <string name="search_apps">ऐप्स खोजें…</string>
     <string name="no_apps_found">कोई ऐप नहीं मिला</string>
+    <string name="search_features">सुविधाएँ खोजें</string>
+    <string name="no_features_found">कोई मेल खाती सुविधा नहीं</string>
 
     <!-- Lockscreen -->
     <string name="cat_lockscreen">लॉकस्क्रीन</string>
@@ -242,4 +244,9 @@
     <string name="about_feature_summary">नए विचार या फीचर का सुझाव दें</string>
     <string name="about_feature_url" formatted="false">https://github.com/RevealedSoulEven/NothingTweaks/issues/new?labels=enhancement&amp;title=%28feat%29+</string>
     <string name="about_tagline">Nothing OS के लिए ❤ से बनाया गया</string>
+    <string name="app_version_line">Nothing Tweaks v%1$s</string>
+    <string name="toast_root_required">रूट अनुमति नहीं दी गई</string>
+    <string name="toast_browser_unavailable">ब्राउज़र खोलने में असमर्थ</string>
+    <string name="toast_settings_scope">सेटिंग्स में एकीकृत। (सुनिश्चित करें कि LSPosed स्कोप में \'सेटिंग्स\' चयनित है)</string>
+    <string name="toast_reboot_required">इस सुविधा को सक्षम करने के लिए कृपया अपना फ़ोन पुनः चालू करें।</string>
 </resources>
