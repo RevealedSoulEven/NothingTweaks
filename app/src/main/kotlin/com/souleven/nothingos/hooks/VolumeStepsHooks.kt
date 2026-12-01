@@ -3,6 +3,7 @@ package com.souleven.nothingos.hooks
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -14,6 +15,8 @@ import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
 import java.lang.ref.WeakReference
+import java.lang.reflect.Field
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 class VolumeStepsHooks : HookModule {
@@ -43,11 +46,51 @@ class VolumeStepsHooks : HookModule {
         const val STREAM_DTMF = 8
 
         private const val AUDIO_SERVICE_CLASS = "com.android.server.audio.AudioService"
+        private const val NT_AUDIO_GLYPH_CLASS = "com.android.server.audio.NtAudioGlyphServiceImpl"
+        private const val NT_FEATURES_CLASS = "com.nothing.NtFeatures"
+        private const val NT_FEATURES_UTILS_CLASS = "com.nothing.NtFeaturesUtils"
+
+        // Size of the default Glyph volume array in NtAudioGlyphServiceImpl.
+        // 2a/3a use 24/20 through K0(), but they are excluded below.
+        private const val GLYPH_VOLUME_LEDS = 16
+
+        // NTF_AUDIO_STEPLESS_VOLUME: stock maps media volume from a fixed
+        // 160-step range before clamping to the indicator.
+        private const val GLYPH_STEPLESS_STEPS = 160
+
+        // NtFeatures ids are compiled into framework.jar. The hook resolves
+        // them by name first; these values match Nothing OS 3.x/4.x builds
+        // (148 only appeared in 4.x).
+        private const val NT_FEATURE_PACMAN = 63
+        private const val NT_FEATURE_ASTEROIDS = 80
+        private const val NT_FEATURE_STEPLESS = 148
+
+        // `15` and `7` are the AOSP default stream maxima:
+        // - media streams traditionally use 15 steps;
+        // - ring/alarm/notification traditionally use 7 steps.
+        private const val STOCK_MAX_15 = 15
+        private const val STOCK_MAX_7 = 7
     }
+
+    private data class GlyphPolicy(
+        val stockScales: Boolean,
+        val steplessMedia: Boolean,
+    )
 
     private var audioServiceRef: WeakReference<Any>? = null
     private var stockMaxStreamVolume: IntArray? = null
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+
+    private val glyphHookInstalled = AtomicBoolean(false)
+    private val glyphHookDisabled = AtomicBoolean(false)
+    private val glyphMissingLogged = AtomicBoolean(false)
+    @Volatile
+    private var glyphPolicy: GlyphPolicy? = null
+
+    @Volatile
+    private var audioServiceField: Field? = null
+
+    private val audioServiceMissingLogged = AtomicBoolean(false)
 
     override fun handleLoadPackage(lpparam: LoadPackageParam, prefs: Prefs) {
         if (lpparam.packageName != "android") return
@@ -70,6 +113,7 @@ class VolumeStepsHooks : HookModule {
 
                 override fun afterHookedMethod(param: MethodHookParam) {
                     audioServiceRef = WeakReference(param.thisObject)
+                    installGlyphVolumeFix(audioServiceClass)
                 }
             })
 
@@ -78,17 +122,26 @@ class VolumeStepsHooks : HookModule {
                 override fun afterHookedMethod(param: MethodHookParam) {
                     audioServiceRef = WeakReference(param.thisObject)
                     captureStockMaxVolume(audioServiceClass)
+                    installGlyphVolumeFix(audioServiceClass)
                 }
             })
         } catch (t: Throwable) {
             XposedBridge.log("$TAG [VolumeSteps] failed to hook AudioService: ${t.message}")
         }
 
+        installGlyphVolumeFix(audioServiceClass)
+
         // real-time listener: triggers whenever preferences change in NothingTweaks app
         prefs.addListener {
             mainHandler.post {
                 onPrefsUpdated(prefs)
             }
+        }
+    }
+
+    private fun logOnce(flag: AtomicBoolean, message: () -> String) {
+        if (flag.compareAndSet(false, true)) {
+            XposedBridge.log(message())
         }
     }
 
@@ -107,14 +160,155 @@ class VolumeStepsHooks : HookModule {
     private fun isSteplessMediaSupported(audioServiceClass: Class<*>): Boolean {
         val stockMedia = stockMaxStreamVolume?.getOrNull(STREAM_MUSIC) ?: 0
         if (stockMedia >= 100) return true
+        val classLoader = audioServiceClass.classLoader ?: return false
+        return ntSupports(classLoader, ntFeature(classLoader, "NTF_AUDIO_STEPLESS_VOLUME", NT_FEATURE_STEPLESS))
+    }
+
+    private fun installGlyphVolumeFix(audioServiceClass: Class<*>) {
+        if (glyphHookInstalled.get() || glyphHookDisabled.get()) return
+
+        val classLoader = audioServiceClass.classLoader ?: ClassLoader.getSystemClassLoader()
+        val glyphClass = try {
+            XposedHelpers.findClassIfExists(NT_AUDIO_GLYPH_CLASS, classLoader)
+        } catch (t: Throwable) {
+            logOnce(glyphMissingLogged) { "$TAG [VolumeSteps] glyph volume fix: class lookup failed: ${t.message}" }
+            return
+        }
+        if (glyphClass == null) {
+            logOnce(glyphMissingLogged) { "$TAG [VolumeSteps] glyph volume fix: $NT_AUDIO_GLYPH_CLASS not found" }
+            return
+        }
+
+        if (glyphClass.declaredMethods.none { it.name == "volumeChanged" }) {
+            logOnce(glyphHookDisabled) { "$TAG [VolumeSteps] glyph volume fix skipped: volumeChanged not found" }
+            return
+        }
+
         try {
-            val ntFeaturesClass = XposedHelpers.findClassIfExists("com.nothing.NtFeaturesUtils", audioServiceClass.classLoader)
-            if (ntFeaturesClass != null) {
-                val isSupport = XposedHelpers.callStaticMethod(ntFeaturesClass, "isSupport", intArrayOf(148)) as? Boolean
-                if (isSupport == true) return true
+            XposedBridge.hookAllMethods(glyphClass, "volumeChanged", object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    try {
+                        if (param.args.size < 2) return
+
+                        val stream = param.args[0] as? Int ?: return
+                        val index = param.args[1] as? Int ?: return
+                        val instance = param.thisObject ?: return
+                        val policy = resolveGlyphPolicy(instance.javaClass.classLoader)
+                        // 2a/3a map the index themselves through K0(max, index, w).
+                        if (policy.stockScales) return
+
+                        val max = streamMaxVolume(instance, stream) ?: return
+                        if (max <= 0) return
+
+                        val target: Int
+                        if (policy.steplessMedia && stream == STREAM_MUSIC) {
+                            // Stock expects the 160-step media range even when
+                            // custom steps changed the real maximum.
+                            if (max == GLYPH_STEPLESS_STEPS) return
+                            target = GLYPH_STEPLESS_STEPS
+                        } else {
+                            // 15/7 are the AOSP maxima with their own mapping;
+                            // 16 is already 1:1.
+                            if (max == STOCK_MAX_15 || max == STOCK_MAX_7 || max == GLYPH_VOLUME_LEDS) return
+                            target = GLYPH_VOLUME_LEDS
+                        }
+
+                        val scaled = ((index.toDouble() * target) / max).roundToInt().coerceIn(0, target)
+                        if (scaled == index) return
+
+                        param.args[1] = scaled
+                    } catch (_: Throwable) {
+                        // Never let the compatibility hook break volume handling.
+                    }
+                }
+            })
+
+            logOnce(glyphHookInstalled) {
+                "$TAG [VolumeSteps] glyph volume hook installed (model=${Build.MODEL}, device=${Build.DEVICE})"
             }
-        } catch (_: Throwable) {}
-        return false
+        } catch (t: Throwable) {
+            logOnce(glyphHookDisabled) { "$TAG [VolumeSteps] glyph volume fix failed: ${t.message}" }
+        }
+    }
+
+    private fun resolveGlyphPolicy(classLoader: ClassLoader): GlyphPolicy {
+        glyphPolicy?.let { return it }
+        val hasPacmanFeature = ntSupports(classLoader, ntFeature(classLoader, "NTF_PACMAN", NT_FEATURE_PACMAN))
+        val hasAsteroidsFeature = ntSupports(classLoader, ntFeature(classLoader, "NTF_ASTEROIDS", NT_FEATURE_ASTEROIDS))
+        val hasAudioSteplessVolume = ntSupports(classLoader, ntFeature(classLoader, "NTF_AUDIO_STEPLESS_VOLUME", NT_FEATURE_STEPLESS))
+        val policy = GlyphPolicy(hasPacmanFeature || hasAsteroidsFeature, hasAudioSteplessVolume)
+        glyphPolicy = policy
+        XposedBridge.log(
+            "$TAG [VolumeSteps] glyph features: pacman=$hasPacmanFeature asteroids=$hasAsteroidsFeature stepless=$hasAudioSteplessVolume"
+        )
+        return policy
+    }
+
+    private fun ntFeature(classLoader: ClassLoader, name: String, fallback: Int): Int =
+        try {
+            val cls = XposedHelpers.findClassIfExists(NT_FEATURES_CLASS, classLoader)
+            if (cls == null) fallback else XposedHelpers.getStaticIntField(cls, name)
+        } catch (_: Throwable) {
+            fallback
+        }
+
+    private fun ntSupports(classLoader: ClassLoader, feature: Int): Boolean =
+        try {
+            val cls = XposedHelpers.findClassIfExists(NT_FEATURES_UTILS_CLASS, classLoader) ?: return false
+            XposedHelpers.callStaticMethod(cls, "isSupport", intArrayOf(feature)) as? Boolean ?: false
+        } catch (_: Throwable) {
+            false
+        }
+
+    // Field names differ between builds (`pbm`, `tay`, `kia`), so find the
+    // AudioService instance by type instead. Returns null if the field is
+    // missing; the caller then leaves stock volume handling untouched.
+    private fun findAudioService(glyph: Any): Any? {
+        audioServiceField?.let { cached ->
+            try {
+                return cached.get(glyph)
+            } catch (_: Throwable) {
+                audioServiceField = null
+            }
+        }
+
+        var type: Class<*>? = glyph.javaClass
+        while (type != null) {
+            for (field in type.declaredFields) {
+                if (field.type.name == AUDIO_SERVICE_CLASS) {
+                    try {
+                        field.isAccessible = true
+                        field.get(glyph)?.let {
+                            audioServiceField = field
+                            return it
+                        }
+                    } catch (_: Throwable) {
+                    }
+                }
+            }
+            type = type.superclass
+        }
+        return null
+    }
+
+    private fun streamMaxVolume(glyph: Any, stream: Int): Int? {
+        val audioService = findAudioService(glyph)
+        if (audioService == null) {
+            logOnce(audioServiceMissingLogged) {
+                "$TAG [VolumeSteps] glyph: AudioService field not found in ${glyph.javaClass.name}"
+            }
+            return null
+        }
+        try {
+            (XposedHelpers.callMethod(audioService, "getStreamMaxVolume", stream) as? Int)?.let { return it }
+        } catch (_: Throwable) {
+        }
+        return try {
+            (XposedHelpers.getStaticObjectField(audioService.javaClass, "MAX_STREAM_VOLUME") as? IntArray)
+                ?.getOrNull(stream)
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     private fun applyBootConfig(audioService: Any, audioServiceClass: Class<*>) {
