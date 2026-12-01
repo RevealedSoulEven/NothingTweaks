@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
             if (hasRoot) {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
-                        Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill systemui; pkill launcher; pkill -f com.google.android.inputmethod.latin"))
+                        Runtime.getRuntime().exec(arrayOf("su", "-c", "pkill systemui; pkill launcher; pkill -f com.google.android.inputmethod.latin; am force-stop com.android.settings"))
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }

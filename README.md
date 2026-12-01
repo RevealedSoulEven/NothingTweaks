@@ -14,10 +14,12 @@ By leveraging the modern Xposed framework, this module injects deep system-level
 
 ## ✨ Features
 
-Nothing Tweaks comes packed with a variety of modifications to elevate your Nothing OS experience. _Click any section below to expand and view the available tweaks:_
+Nothing Tweaks comes packed with a variety of modifications to elevate your Nothing OS experience. _Click any section below to expand and view the available tweaks._
+
+### 🎨 Interface
 
 <details>
-<summary><b>📱 Status Bar</b></summary>
+<summary><b>Status Bar</b></summary>
 <br>
 
 | Feature | Description |
@@ -27,12 +29,12 @@ Nothing Tweaks comes packed with a variety of modifications to elevate your Noth
 | **Status Bar Edge Padding** | Adjust left and right edge spacing of the status bar content to match your display corners. |
 | **Notification Icon Limit** | Set the maximum number of notification icons shown in the status bar and AOD. |
 | **Nothing Earphone Icon** | Replaces the generic Bluetooth status bar icon with the official Nothing earbud glyph whenever any Bluetooth audio device is connected. |
-| **Hide Status Bar Icons** | Select additional status bar icons to hide. |
+| **Hide More Status Bar Icons** | Select additional status bar icons to hide in real time, including the clock, silent mode, network type, SIM indicators, and alarm. |
 
 </details>
 
 <details>
-<summary><b>⏰ Status Bar Clock</b></summary>
+<summary><b>Status Bar Clock</b></summary>
 <br>
 
 | Feature | Description |
@@ -44,7 +46,7 @@ Nothing Tweaks comes packed with a variety of modifications to elevate your Noth
 </details>
 
 <details>
-<summary><b>📶 Network Speed Indicator</b></summary>
+<summary><b>Network Speed Indicator</b></summary>
 <br>
 
 | Feature | Description |
@@ -58,34 +60,19 @@ Nothing Tweaks comes packed with a variety of modifications to elevate your Noth
 </details>
 
 <details>
-<summary><b>⚙️ Device Features</b></summary>
+<summary><b>Navigation</b></summary>
 <br>
 
 | Feature | Description |
 | :--- | :--- |
-| **Palm Touch Sleep** | Turn off the screen by covering the display with your palm on the lockscreen. |
-| **Flip to Record** | Flip the phone face-down to automatically start voice recording. |
-| **Super Volume Boost** | Enables a higher maximum audio volume ceiling. |
-| **Stepless Volume** | Unlocks continuous, granular volume adjustment levels. |
-| **Customize Volume Steps** | Customize the number of physical volume button steps for Media, Ring, and Alarm. |
-| **Essential Key Remapping** | Fully customize the physical Essential Key with some other functions. |
-
-</details>
-
-<details>
-<summary><b>🧭 Navigation</b></summary>
-<br>
-
-| Feature | Description |
-| :--- | :--- |
-| **Long Swipe Back to Kill App** | Hold the back swipe gesture and release to immediately kill and force-stop the foreground application. |
+| **Back Gesture Hold to Kill App** | Hold the back gesture or back button and release to immediately kill and force-stop the foreground application. |
 | **Hide Keyboard Space** | Removes the blank space beneath the keyboard and hides the navigation bar handle while typing. |
 | **Hide Nav Bar (with Circle to Search)** | Hides the navigation bar gesture pill completely while preserving all gesture navigation and Circle to Search functionality. |
 
 </details>
 
 <details>
-<summary><b>🔒 Lockscreen</b></summary>
+<summary><b>Lockscreen</b></summary>
 <br>
 
 | Feature | Description |
@@ -100,8 +87,77 @@ Nothing Tweaks comes packed with a variety of modifications to elevate your Noth
 
 </details>
 
+### 📱 Device
+
 <details>
-<summary><b>🤖 AI &amp; Miscellaneous</b></summary>
+<summary><b>Battery &amp; Charging</b></summary>
+<br>
+
+| Feature | Description |
+| :--- | :--- |
+| **Charging Limit** | Automatically pauses charging when the battery reaches your chosen percentage to prevent cell degradation and prolong overall battery lifespan. |
+| **Stop Charging At (Limit Slider)** | Adjustable threshold slider from 50% to 95% (in 5% steps) with smart hysteresis charging resumption when battery drops by 2%. |
+| **Charging Paused Notification** | Displays a status notification whenever charging is paused at the set limit. |
+| **Why Cap at 80% Guide** | Built-in expandable guide detailing why limiting high voltage (&gt;80% / 4.2V+) relieves electrochemical stress on the cathode and doubles cycle life. |
+
+</details>
+
+<details>
+<summary><b>Fingerprint</b></summary>
+<br>
+
+| Feature | Description |
+| :--- | :--- |
+| **Colour the Scanning Dots** | Re-colors the animated scanning ripple dots around your finger during biometric authentication. |
+| **Random Colour Every Tap** | Automatically rolls a fresh, vibrant color every time you touch the fingerprint scanner. |
+| **Custom Colour Picker** | Choose any custom static color via a built-in color picker (when random mode is off). |
+
+</details>
+
+<details>
+<summary><b>Device Features</b></summary>
+<br>
+
+| Feature | Description |
+| :--- | :--- |
+| **Palm Touch Sleep** | Turn off the screen by covering the display with your palm on the lockscreen. |
+| **Flip to Record** | Flip the phone face-down to automatically start voice recording. |
+| **Super Volume Boost** | Enables a higher maximum audio volume ceiling. |
+| **Stepless Volume** | Unlocks continuous, granular volume adjustment levels. |
+| **Customize Volume Steps** | Customize the number of physical volume button steps for Media, Ring, and Alarm. |
+| **Essential Key Remapping** | Remap single, double, triple, and long presses of the physical Essential Key to flashlight, sound mode cycling, screenshot, opening an app, doing nothing, or the system default. |
+
+</details>
+
+<details>
+<summary><b>System</b></summary>
+<br>
+
+| Feature | Description |
+| :--- | :--- |
+| **Advanced Power Menu** | Adds direct reboot options for Recovery and Bootloader / Fastboot to the power menu. |
+| **Allow 180° Rotation** | Allows the screen to rotate completely upside-down (reverse portrait). |
+| **Remap Power Button Double Tap** | Remap the double-tap power button gesture to open any app of your choice instead of opening the default camera. |
+
+</details>
+
+### 🧰 Tools
+
+<details>
+<summary><b>Screenshots &amp; Screen Recording</b></summary>
+<br>
+
+| Feature | Description |
+| :--- | :--- |
+| **Allow Screenshots &amp; Recording Everywhere** | Allows taking screenshots, screen recording, and casting in restricted apps and throughout the system, while blocking screenshot and recording detection. |
+| **Screen Recorder Quality** | Force the built-in screen recorder to clamp at 720p or 1080p @ 60fps for smoother or lower-bandwidth recordings. |
+| **Disable Screenshot Flash** | Disables the bright white screen flash animation when capturing screenshots. |
+| **Screenshot Serial Number** | Optionally watermarks your device serial number (`SN: <serial>`) onto captured screenshots. |
+
+</details>
+
+<details>
+<summary><b>AI &amp; Misc</b></summary>
 <br>
 
 | Feature | Description |
@@ -112,56 +168,17 @@ Nothing Tweaks comes packed with a variety of modifications to elevate your Noth
 | **Volume Panel Timeout** | Customize the duration (in milliseconds) before the volume slider automatically dismisses (default: 3000 ms). |
 | **Disable Temperature Warnings** | Disables intrusive high-temperature system warning dialogs. |
 | **Unlock Hidden Apps Directly** | Open the hidden apps drawer directly without prompting for fingerprint or passcode authentication. |
+| **Non-monochrome Icons** | Pick apps that should keep their original colorful icons while every other app uses the monochrome icon theme. Includes a live preview and a "hide unnecessary" filter. |
 
 </details>
 
 <details>
-<summary><b>📸 Screenshots &amp; Screen Recording</b></summary>
+<summary><b>Settings Integration</b></summary>
 <br>
 
 | Feature | Description |
 | :--- | :--- |
-| **Allow Screenshots &amp; Recording Everywhere** | Allows taking screenshots, screen recording, and casting in restricted apps and throughout the system, while blocking screenshot and recording detection. |
-| **Screen Recording Quality Clamp** | Force the built-in screen recorder to clamp at 720p or 1080p @ 60fps for smoother or lower-bandwidth recordings. |
-| **Screenshot Serial Number** | Optionally watermarks your device serial number (`SN: <serial>`) onto captured screenshots. |
-| **Disable Screenshot Flash** | Disables the bright white screen flash animation when capturing screenshots. |
-
-</details>
-
-<details>
-<summary><b>👆 In-Display Fingerprint</b></summary>
-<br>
-
-| Feature | Description |
-| :--- | :--- |
-| **Color Scanning Dots** | Re-colors the animated scanning ripple dots around your finger during biometric authentication. |
-| **Custom Color Picker** | Choose any custom static color via a built-in color picker (when random mode is off). |
-| **Random Color Every Tap** | Automatically rolls a fresh, vibrant color every time you touch the fingerprint scanner. |
-
-</details>
-
-<details>
-<summary><b>🛠️ System</b></summary>
-<br>
-
-| Feature | Description |
-| :--- | :--- |
-| **Remap Power Button Double Tap** | Remap the double-tap power button gesture to open any app of your choice instead of opening the default camera. |
-| **Advanced Power Menu** | Adds direct reboot options for Recovery and Bootloader / Fastboot to the power menu. |
-| **Allow 180° Rotation** | Allows the screen to rotate completely upside-down (reverse portrait). |
-
-</details>
-
-<details>
-<summary><b>🔋 Battery &amp; Charging</b></summary>
-<br>
-
-| Feature | Description |
-| :--- | :--- |
-| **Charging Limit** | Automatically pauses charging when the battery reaches your chosen percentage to prevent cell degradation and prolong overall battery lifespan. |
-| **Stop Charging At (Limit Slider)** | Adjustable threshold slider from 50% to 95% (in 5% steps) with smart hysteresis charging resumption when battery drops by 2%. |
-| **Charging Paused Notification** | Displays a status notification whenever charging is paused at the set limit. |
-| **Why Cap at 80% Guide** | Built-in expandable guide detailing why limiting high voltage (&gt;80% / 4.2V+) relieves electrochemical stress on the cathode and doubles cycle life. |
+| **Show in Settings** | Displays Nothing Tweaks at the top of the system Settings app, so all tweaks are available without opening the module separately. You can hide the launcher icon yourself if you prefer. |
 
 </details>
 
