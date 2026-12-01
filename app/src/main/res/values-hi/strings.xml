@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">नोटिफ़िकेशन आइकन की सीमा</string>
     <string name="pref_max_notif_icons_summary">स्टेटस बार और AOD में दिखाने के लिए नोटिफ़िकेशन आइकन की अधिकतम संख्या। डिफ़ॉल्ट के लिए खाली छोड़ दें।</string>
 
-    <string name="pref_reduce_edge_padding_title">किनारे की पैडिंग कम करें</string>
-    <string name="pref_reduce_edge_padding_summary">स्टेटस बार के बाएँ और दाएँ किनारों पर खाली जगह को कम करता है।</string>
     <string name="pref_status_bar_padding_title">स्टेटस बार किनारे की पैडिंग</string>
     <string name="pref_status_bar_padding_summary">डिफ़ॉल्ट के लिए पूरा बाईं ओर स्लाइड करें</string>
     <string name="status_bar_padding_default">डिफ़ॉल्ट</string>
@@ -140,8 +138,6 @@
     <string name="pref_watermark_desc">डिफ़ॉल्ट रूप से बंद। इसे चालू करने पर हर स्क्रीनशॉट पर "SN:" + आपके डिवाइस का सीरियल नंबर लिखा जाएगा।</string>
 
     <string name="pref_record_limit">स्क्रीन रिकॉर्डर क्वालिटी</string>
-    <string name="pref_record_limit_desc">ScreenMediaRecorder में रिज़ॉल्यूशन या फ्रेम-रेट सीमा लागू करता है। बंद रखने पर डिफ़ॉल्ट व्यवहार रहता है।</string>
-    
     <string name="record_limit_off">बंद — डिफ़ॉल्ट रखें</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -157,7 +153,6 @@
 
     <string name="pref_fp_color">कस्टम रंग</string>
     <string name="pref_fp_color_desc">यादृच्छिक बंद होने पर उपयोग किया जाता है।</string>
-
     <!-- Device Features -->
     <string name="cat_features">डिवाइस की विशेषताएं</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">स्क्रीनशॉट लेते समय सफ़ेद स्क्रीन फ़्लैश को अक्षम करें।</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">एसेंशियल की</string>
     <string name="pref_essential_single_title">एसेंशियल की: एक बार दबाएं</string>
     <string name="pref_essential_double_title">एसेंशियल की: दो बार दबाएं</string>
     <string name="pref_essential_triple_title">एसेंशियल की: तीन बार दबाएं</string>

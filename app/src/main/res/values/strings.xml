@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">Notification Icon Limit</string>
     <string name="pref_max_notif_icons_summary">Maximum number of notification icons to show in the status bar and AOD. Leave blank for default.</string>
 
-    <string name="pref_reduce_edge_padding_title">Reduce Edge Padding</string>
-    <string name="pref_reduce_edge_padding_summary">Reduces the empty space at the left and right edges of the status bar.</string>
     <string name="pref_status_bar_padding_title">Status bar edge padding</string>
     <string name="pref_status_bar_padding_summary">Slide complete left for default</string>
     <string name="status_bar_padding_default">Default</string>
@@ -139,8 +137,6 @@
     <string name="pref_watermark_desc">Off by default. Turning it on draws "SN:" + your device serial onto every screenshot.</string>
 
     <string name="pref_record_limit">Screen Recorder Quality</string>
-    <string name="pref_record_limit_desc">Forces a resolution or frame-rate clamp in ScreenMediaRecorder. Off leaves stock behaviour untouched.</string>
-    
     <string name="record_limit_off">Off — leave stock</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -155,8 +151,7 @@
     <string name="pref_fp_random_desc">A fresh colour each time you touch the sensor. Turn this off to choose your own colour below.</string>
 
     <string name="pref_fp_color">Custom colour</string>
-    <string name="pref_fp_color_desc">Used when random is off.</string>
-
+    <string name="pref_fp_color_desc">Used when random colour is off.</string>
     <!-- Device Features -->
     <string name="cat_features">Device Features</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">Disable the white screen flash when taking a screenshot.</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">Essential Key</string>
     <string name="pref_essential_single_title">Essential key: Single press</string>
     <string name="pref_essential_double_title">Essential key: Double press</string>
     <string name="pref_essential_triple_title">Essential key: Triple press</string>

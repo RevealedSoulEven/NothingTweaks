@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">Límite de iconos de notificación</string>
     <string name="pref_max_notif_icons_summary">Número máximo de iconos de notificación para mostrar en la barra de estado y AOD. Déjalo en blanco para el predeterminado.</string>
 
-    <string name="pref_reduce_edge_padding_title">Reducir margen de los bordes</string>
-    <string name="pref_reduce_edge_padding_summary">Reduce el espacio vacío en los bordes izquierdo y derecho de la barra de estado.</string>
     <string name="pref_status_bar_padding_title">Margen de los bordes de la barra de estado</string>
     <string name="pref_status_bar_padding_summary">Desliza totalmente a la izquierda para el valor predeterminado</string>
     <string name="status_bar_padding_default">Predeterminado</string>
@@ -140,8 +138,6 @@
     <string name="pref_watermark_desc">Desactivado por defecto. Al activarlo dibuja "SN:" + el número de serie de tu dispositivo en cada captura de pantalla.</string>
 
     <string name="pref_record_limit">Calidad de grabación de pantalla</string>
-    <string name="pref_record_limit_desc">Fuerza un límite de resolución o fotogramas en ScreenMediaRecorder. Apagado mantiene el comportamiento de fábrica.</string>
-    
     <string name="record_limit_off">Apagado — mantener de fábrica</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -157,7 +153,6 @@
 
     <string name="pref_fp_color">Color personalizado</string>
     <string name="pref_fp_color_desc">Se usa cuando el aleatorio está apagado.</string>
-
     <!-- Device Features -->
     <string name="cat_features">Características del dispositivo</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">Desactiva el destello blanco de la pantalla al hacer una captura de pantalla.</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">Botón Essential</string>
     <string name="pref_essential_single_title">Botón Essential: Pulsación simple</string>
     <string name="pref_essential_double_title">Botón Essential: Doble pulsación</string>
     <string name="pref_essential_triple_title">Botón Essential: Triple pulsación</string>

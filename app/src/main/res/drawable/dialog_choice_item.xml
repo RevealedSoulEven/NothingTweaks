@@ -1,0 +1,20 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="12dp" android:insetRight="12dp" android:insetTop="2dp" android:insetBottom="2dp">
+    <ripple android:color="@color/dialog_ripple">
+        <item>
+            <selector>
+                <item android:state_checked="true">
+                    <shape>
+                        <corners android:radius="12dp" />
+                        <solid android:color="@color/dialog_choice_selected" />
+                        <stroke android:width="1dp" android:color="#547CA99B" />
+                    </shape>
+                </item>
+                <item android:drawable="@android:color/transparent" />
+            </selector>
+        </item>
+        <item android:id="@android:id/mask">
+            <shape><corners android:radius="12dp" /><solid android:color="@android:color/white" /></shape>
+        </item>
+    </ripple>
+</inset>

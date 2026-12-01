@@ -15,7 +15,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import com.souleven.nothingos.R
-import kotlin.math.exp
 import kotlin.random.Random
 
 // draws the fabric and its refraction
@@ -46,11 +45,9 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     private var pointerId = MotionEvent.INVALID_POINTER_ID
     private var fingerX = 0f
     private var fingerY = 0f
-    private var dragX = 0f
-    private var dragY = 0f
+    private var wake: FabricWake? = null
     private var elapsed = 0f
     private var previousFrame = 0L
-    private var headerTravel = 0
     private var geometryDirty = true
     private val geometryChanged = ViewTreeObserver.OnScrollChangedListener { refreshGeometry() }
     private val layoutChanged = ViewTreeObserver.OnGlobalLayoutListener { refreshGeometry() }
@@ -79,26 +76,38 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         if (!isShown || !ValueAnimator.areAnimatorsEnabled()) return
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> startPointer(event, 0)
-            MotionEvent.ACTION_MOVE -> {
-                val index = event.findPointerIndex(pointerId)
-                if (index < 0) return
-                getLocationOnScreen(position)
-                val x = event.getRawX(index) - position[0]
-                val y = event.getRawY(index) - position[1]
-                val limit = minOf(width, height) * 0.24f
-                dragX = (dragX + (x - fingerX) * 1.35f).coerceIn(-limit, limit)
-                dragY = (dragY + (y - fingerY) * 1.35f).coerceIn(-limit, limit)
-                fingerX = x
-                fingerY = y
-                postInvalidateOnAnimation()
-            }
+            MotionEvent.ACTION_MOVE -> followPointer(event)
             MotionEvent.ACTION_POINTER_UP -> {
                 if (event.getPointerId(event.actionIndex) == pointerId) {
+                    followPointer(event)
                     startPointer(event, if (event.actionIndex == 0) 1 else 0)
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> pointerId = MotionEvent.INVALID_POINTER_ID
+            MotionEvent.ACTION_UP -> {
+                followPointer(event)
+                pointerId = MotionEvent.INVALID_POINTER_ID
+            }
+            MotionEvent.ACTION_CANCEL -> pointerId = MotionEvent.INVALID_POINTER_ID
         }
+    }
+
+    private fun followPointer(event: MotionEvent) {
+        val index = event.findPointerIndex(pointerId)
+        if (index < 0) return
+        getLocationOnScreen(position)
+        val offsetX = event.getRawX(index) - event.getX(index) - position[0]
+        val offsetY = event.getRawY(index) - event.getY(index) - position[1]
+        for (sample in 0 until event.historySize) {
+            moveTo(event.getHistoricalX(index, sample) + offsetX, event.getHistoricalY(index, sample) + offsetY)
+        }
+        moveTo(event.getX(index) + offsetX, event.getY(index) + offsetY)
+        postInvalidateOnAnimation()
+    }
+
+    private fun moveTo(x: Float, y: Float) {
+        wake?.drag(fingerX, fingerY, x, y)
+        fingerX = x
+        fingerY = y
     }
 
     private fun startPointer(event: MotionEvent, index: Int) {
@@ -106,22 +115,14 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         pointerId = event.getPointerId(index)
         fingerX = event.getRawX(index) - position[0]
         fingerY = event.getRawY(index) - position[1]
-        dragX = 0f
-        dragY = 0f
     }
 
     private fun clearGesture() {
         pointerId = MotionEvent.INVALID_POINTER_ID
-        dragX = 0f
-        dragY = 0f
+        wake?.clear()
     }
 
-    fun onHeaderOffsetChanged(offset: Int) {
-        headerTravel = -offset
-        refreshGeometry()
-    }
-
-    private fun refreshGeometry() {
+    internal fun refreshGeometry() {
         geometryDirty = true
         invalidate()
     }
@@ -151,6 +152,8 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        pointerId = MotionEvent.INVALID_POINTER_ID
+        wake = if (w > 0 && h > 0 && air != null) FabricWake(w, h, resources.displayMetrics.density) else null
         air?.setFloatUniform("viewport", w.toFloat(), h.toFloat())
         air?.setFloatUniform("density", resources.displayMetrics.density)
     }
@@ -171,13 +174,7 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         tint.update(air, dt)
 
         if (!motionEnabled) clearGesture()
-        val decay = exp(-dt * 3.8f)
-        dragX *= decay
-        dragY *= decay
-        air?.setFloatUniform("touchFlow", fingerX, fingerY, dragX, dragY)
-        val scale = minOf(width, height).toFloat()
-        val travel = if (motionEnabled) ((viewportView?.scrollY ?: 0) + headerTravel) / scale * 0.24f else 0f
-        air?.setFloatUniform("scrollTravel", travel)
+        wake?.update(air, dt)
         if (geometryDirty || livePanels) updatePanelUniforms()
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
         if (animate) {
@@ -227,7 +224,6 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     }
 }
 
-// colour hue changes
 private class FabricTint {
     private var start = Random.nextFloat() * 360f
     private var span = nextSpan()
@@ -235,7 +231,7 @@ private class FabricTint {
     private var age = 0f
     private val hsv = floatArrayOf(start, 0.75f, 1f)
 
-    fun update(shader: RuntimeShader?, dt: Float) {
+    fun update(shader: RuntimeShader, dt: Float) {
         age += dt
         if (age >= duration) {
             age -= duration
@@ -243,11 +239,11 @@ private class FabricTint {
             span = nextSpan()
             duration = nextDuration()
         }
-        val t = age / duration
-        val eased = t * t * (3f - 2f * t)
-        hsv[0] = (start + span * eased + 360f) % 360f
+        val fraction = age / duration
+        val t = fraction * fraction * (3f - 2f * fraction)
+        hsv[0] = (start + span * t + 360f) % 360f
         val rgb = Color.HSVToColor(hsv)
-        shader?.setFloatUniform("fabricTint", Color.red(rgb) / 255f, Color.green(rgb) / 255f, Color.blue(rgb) / 255f)
+        shader.setFloatUniform("fabricTint", Color.red(rgb) / 255f, Color.green(rgb) / 255f, Color.blue(rgb) / 255f)
     }
 
     private fun nextSpan(): Float {

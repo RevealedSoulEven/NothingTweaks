@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">Лимит значков уведомлений</string>
     <string name="pref_max_notif_icons_summary">Максимальное количество значков уведомлений для отображения в строке состояния и AOD. Оставьте пустым для значения по умолчанию.</string>
 
-    <string name="pref_reduce_edge_padding_title">Уменьшить отступы по краям</string>
-    <string name="pref_reduce_edge_padding_summary">Уменьшает пустое пространство по левому и правому краям строки состояния.</string>
     <string name="pref_status_bar_padding_title">Отступ по краям строки состояния</string>
     <string name="pref_status_bar_padding_summary">Сдвиньте до конца влево для значения по умолчанию</string>
     <string name="status_bar_padding_default">По умолчанию</string>
@@ -140,8 +138,6 @@
     <string name="pref_watermark_desc">По умолчанию отключено. При включении рисует «SN:» + серийный номер вашего устройства на каждом скриншоте.</string>
 
     <string name="pref_record_limit">Качество записи экрана</string>
-    <string name="pref_record_limit_desc">Ограничивает разрешение или частоту кадров в ScreenMediaRecorder. Если отключено, сохраняется стандартное поведение.</string>
-    
     <string name="record_limit_off">Отключено — по умолчанию</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -157,7 +153,6 @@
 
     <string name="pref_fp_color">Пользовательский цвет</string>
     <string name="pref_fp_color_desc">Используется, когда случайный цвет отключен.</string>
-
     <!-- Device Features -->
     <string name="cat_features">Функции устройства</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">Отключает белую вспышку экрана при создании снимка экрана.</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">Клавиша Essential</string>
     <string name="pref_essential_single_title">Клавиша Essential: Однократное нажатие</string>
     <string name="pref_essential_double_title">Клавиша Essential: Двойное нажатие</string>
     <string name="pref_essential_triple_title">Клавиша Essential: Тройное нажатие</string>

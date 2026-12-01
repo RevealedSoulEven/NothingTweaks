@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">Limit für Benachrichtigungssymbole</string>
     <string name="pref_max_notif_icons_summary">Maximale Anzahl an Benachrichtigungssymbolen in der Statusleiste und auf dem AOD. Leer lassen für Standard.</string>
 
-    <string name="pref_reduce_edge_padding_title">Randabstand reduzieren</string>
-    <string name="pref_reduce_edge_padding_summary">Reduziert den leeren Platz am linken und rechten Rand der Statusleiste.</string>
     <string name="pref_status_bar_padding_title">Statusleisten-Randabstand</string>
     <string name="pref_status_bar_padding_summary">Ganz nach links für Standard schieben</string>
     <string name="status_bar_padding_default">Standard</string>
@@ -140,8 +138,6 @@
     <string name="pref_watermark_desc">Standardmäßig deaktiviert. Wenn aktiviert, wird \"SN:\" + Ihre Geräteseriennummer auf jeden Screenshot gezeichnet.</string>
 
     <string name="pref_record_limit">Qualität der Bildschirmaufnahme</string>
-    <string name="pref_record_limit_desc">Erzwingt eine Auflösungs- oder Bildratenbegrenzung im ScreenMediaRecorder. Deaktiviert belässt das Standardverhalten unangetastet.</string>
-    
     <string name="record_limit_off">Aus — Standard beibehalten</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -157,7 +153,6 @@
 
     <string name="pref_fp_color">Eigene Farbe</string>
     <string name="pref_fp_color_desc">Wird verwendet, wenn Zufall ausgeschaltet ist.</string>
-
     <!-- Device Features -->
     <string name="cat_features">Gerätefunktionen</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">Deaktiviert das weiße Aufblinken des Bildschirms beim Erstellen eines Screenshots.</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">Essential-Taste</string>
     <string name="pref_essential_single_title">Essential-Taste: Einmal drücken</string>
     <string name="pref_essential_double_title">Essential-Taste: Zweimal drücken</string>
     <string name="pref_essential_triple_title">Essential-Taste: Dreimal drücken</string>

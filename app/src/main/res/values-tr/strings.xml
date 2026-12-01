@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">Bildirim Simgesi Sınırı</string>
     <string name="pref_max_notif_icons_summary">Durum çubuğunda ve AOD\'de gösterilecek maksimum bildirim simgesi sayısı. Varsayılan için boş bırakın.</string>
 
-    <string name="pref_reduce_edge_padding_title">Kenar Boşluğunu Azalt</string>
-    <string name="pref_reduce_edge_padding_summary">Durum çubuğunun sol ve sağ kenarlarındaki boş alanı azaltır.</string>
     <string name="pref_status_bar_padding_title">Durum çubuğu kenar boşluğu</string>
     <string name="pref_status_bar_padding_summary">Varsayılan için en sola kaydırın</string>
     <string name="status_bar_padding_default">Varsayılan</string>
@@ -140,8 +138,6 @@
     <string name="pref_watermark_desc">Varsayılan olarak kapalıdır. Açıldığında her ekran görüntüsünün üzerine "SN:" + cihaz seri numaranızı çizer.</string>
 
     <string name="pref_record_limit">Ekran Kaydı Kalitesi</string>
-    <string name="pref_record_limit_desc">ScreenMediaRecorder içinde çözünürlük veya kare hızı sınırlaması uygular. Kapalıyken varsayılan davranış değişmez.</string>
-    
     <string name="record_limit_off">Kapalı — varsayılanı koru</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -157,7 +153,6 @@
 
     <string name="pref_fp_color">Özel renk</string>
     <string name="pref_fp_color_desc">Rastgele kapalıyken kullanılır.</string>
-
     <!-- Device Features -->
     <string name="cat_features">Cihaz Özellikleri</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">Ekran görüntüsü alırken beyaz ekran flaşını devre dışı bırakır.</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">Essential Tuşu</string>
     <string name="pref_essential_single_title">Essential tuşu: Tek basış</string>
     <string name="pref_essential_double_title">Essential tuşu: Çift basış</string>
     <string name="pref_essential_triple_title">Essential tuşu: Üç basış</string>

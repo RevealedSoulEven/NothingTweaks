@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
@@ -8,7 +9,7 @@
     android:paddingEnd="20dp"
     android:paddingTop="12dp"
     android:paddingBottom="12dp"
-    android:background="?attr/selectableItemBackground">
+    android:background="@drawable/dialog_choice_item">
 
     <ImageView
         android:id="@+id/app_icon"
@@ -28,7 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Nothing.AppLabel"
-            android:textColor="?attr/colorOnSurface"
+            android:textColor="@color/menu_ink"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -39,7 +40,7 @@
             android:layout_marginTop="2dp"
             android:textAppearance="@style/TextAppearance.Nothing.MainMono"
             android:textSize="12sp"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textColor="@color/menu_detail_secondary"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -50,7 +51,7 @@
             android:layout_marginTop="2dp"
             android:text="@string/icon_pack_monochrome_requirement"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textColor="@color/menu_detail_secondary"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -58,6 +59,6 @@
         android:id="@+id/app_selected"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        app:buttonTint="@color/menu_accent"
         android:visibility="gone" />
-
 </LinearLayout>

@@ -70,10 +70,25 @@
     </style>
 
     <style name="ThemeOverlay.Nothing.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">?attr/colorSurfaceContainer</item>
-        <item name="colorSurfaceContainerHigh">?attr/colorSurfaceContainer</item>
+        <item name="colorPrimary">@color/menu_accent</item>
+        <item name="colorOnPrimary">@color/menu_accent_ink</item>
+        <item name="colorPrimaryContainer">@color/menu_accent_muted</item>
+        <item name="colorOnPrimaryContainer">@color/menu_ink</item>
+        <item name="colorOnSurface">@color/menu_ink</item>
+        <item name="colorOnSurfaceVariant">@color/menu_detail_secondary</item>
+        <item name="colorOutline">@color/dialog_outline</item>
+        <item name="colorOutlineVariant">@color/dialog_outline_variant</item>
+        <item name="colorSurfaceVariant">@color/dialog_track</item>
+        <item name="colorSurfaceContainerHighest">@color/dialog_track</item>
+        <item name="colorSurface">@color/dialog_body_bottom</item>
+        <item name="colorSurfaceContainer">@color/dialog_body_bottom</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_body_top</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="colorControlActivated">@color/menu_accent</item>
+        <item name="android:colorAccent">@color/menu_accent</item>
+        <item name="android:backgroundDimAmount">0.54</item>
         <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Nothing.Dialog</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.Nothing.Button.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Nothing.Button.Dialog.Confirm</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.Nothing.Button.Dialog</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.Nothing.Button.Dialog</item>
     </style>
@@ -83,7 +98,16 @@
     </style>
 
     <style name="Widget.Nothing.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
-        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textColor">@color/menu_detail_secondary</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="fontFamily">@font/inter_medium</item>
+    </style>
+
+    <style name="Widget.Nothing.Button.Dialog.Confirm" parent="Widget.Nothing.Button.Dialog">
+        <item name="android:textColor">@color/menu_accent_ink</item>
+        <item name="backgroundTint">@color/menu_accent</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minWidth">72dp</item>
     </style>
 
 </resources>

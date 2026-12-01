@@ -156,6 +156,7 @@ internal class IconPackAppsDialog : DialogFragment() {
                 )
             }
             .create()
+            .glass()
         progress.visibility = View.VISIBLE
         dialog.setOnShowListener {
             dialog.setOnShowListener(null)

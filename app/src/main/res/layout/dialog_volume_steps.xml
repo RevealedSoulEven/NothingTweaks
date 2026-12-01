@@ -20,7 +20,7 @@
             android:layout_marginBottom="16dp"
             android:text="@string/pref_volume_steps_desc"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:textColor="@color/menu_detail_secondary" />
 
         <!-- Master Switch Row -->
         <LinearLayout
@@ -36,12 +36,15 @@
                 android:layout_weight="1"
                 android:text="@string/pref_volume_steps_enable"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="@color/menu_ink" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_enabled"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                app:thumbTint="@color/switch_thumb_tint"
+                app:trackDecorationTint="@color/switch_track_decoration_tint"
+                app:trackTint="@color/switch_track_tint" />
         </LinearLayout>
 
         <LinearLayout
@@ -63,14 +66,14 @@
                     android:layout_weight="1"
                     android:text="@string/pref_volume_steps_media"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/menu_ink" />
 
                 <TextView
                     android:id="@+id/text_media_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Nothing.MainMono"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="@color/menu_accent" />
             </LinearLayout>
 
             <SeekBar
@@ -79,6 +82,10 @@
                 android:layout_height="wrap_content"
                 android:min="4"
                 android:max="32"
+                android:progressBackgroundTint="#26FFFFFF"
+                android:progressTint="@color/menu_accent"
+                android:splitTrack="false"
+                android:thumbTint="@color/menu_ink"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="16dp" />
 
@@ -95,14 +102,14 @@
                     android:layout_weight="1"
                     android:text="@string/pref_volume_steps_ring"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/menu_ink" />
 
                 <TextView
                     android:id="@+id/text_ring_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Nothing.MainMono"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="@color/menu_accent" />
             </LinearLayout>
 
             <SeekBar
@@ -111,6 +118,10 @@
                 android:layout_height="wrap_content"
                 android:min="4"
                 android:max="32"
+                android:progressBackgroundTint="#26FFFFFF"
+                android:progressTint="@color/menu_accent"
+                android:splitTrack="false"
+                android:thumbTint="@color/menu_ink"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="16dp" />
 
@@ -127,14 +138,14 @@
                     android:layout_weight="1"
                     android:text="@string/pref_volume_steps_alarm"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/menu_ink" />
 
                 <TextView
                     android:id="@+id/text_alarm_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Nothing.MainMono"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="@color/menu_accent" />
             </LinearLayout>
 
             <SeekBar
@@ -143,6 +154,10 @@
                 android:layout_height="wrap_content"
                 android:min="4"
                 android:max="32"
+                android:progressBackgroundTint="#26FFFFFF"
+                android:progressTint="@color/menu_accent"
+                android:splitTrack="false"
+                android:thumbTint="@color/menu_ink"
                 android:layout_marginTop="6dp" />
         </LinearLayout>
     </LinearLayout>

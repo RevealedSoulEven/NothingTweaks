@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">通知图标数量限制</string>
     <string name="pref_max_notif_icons_summary">在状态栏和息屏显示(AOD)上显示的最大通知图标数量。留空则使用默认值。</string>
 
-    <string name="pref_reduce_edge_padding_title">减小边缘边距</string>
-    <string name="pref_reduce_edge_padding_summary">减小状态栏左右两端的空白区域。</string>
     <string name="pref_status_bar_padding_title">状态栏边缘边距</string>
     <string name="pref_status_bar_padding_summary">完全向左滑动以设为默认</string>
     <string name="status_bar_padding_default">默认</string>
@@ -140,8 +138,6 @@
     <string name="pref_watermark_desc">默认关闭。开启后，会在每张截屏上绘制 "SN:" + 您的设备序列号。</string>
 
     <string name="pref_record_limit">录屏质量</string>
-    <string name="pref_record_limit_desc">强制限制 ScreenMediaRecorder 的分辨率或帧率。关闭则保持系统默认行为。</string>
-    
     <string name="record_limit_off">关闭 — 保持默认</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -157,7 +153,6 @@
 
     <string name="pref_fp_color">自定义颜色</string>
     <string name="pref_fp_color_desc">当随机变色关闭时使用的固定颜色。</string>
-
     <!-- Device Features -->
     <string name="cat_features">设备功能</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">截取屏幕截图时禁用白色闪屏动画。</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">Essential 键</string>
     <string name="pref_essential_single_title">Essential 键：单按</string>
     <string name="pref_essential_double_title">Essential 键：双按</string>
     <string name="pref_essential_triple_title">Essential 键：三按</string>

@@ -52,6 +52,7 @@
             app:title="@string/pref_max_notif_icons_title"
             app:summary="@string/pref_max_notif_icons_summary"
             app:dialogTitle="@string/pref_max_notif_icons_title"
+            app:dialogMessage="@string/pref_max_notif_icons_summary"
             app:iconSpaceReserved="false"
             app:useSimpleSummaryProvider="false" />
 
@@ -94,6 +95,7 @@
             app:title="@string/pref_clock_text"
             app:summary="@string/pref_clock_text_desc"
             app:dialogTitle="@string/pref_clock_text"
+            app:dialogMessage="@string/pref_clock_text_desc"
             app:defaultValue=""
             app:useSimpleSummaryProvider="false"
             app:iconSpaceReserved="false" />
@@ -371,6 +373,7 @@
             app:title="@string/pref_volume_timeout"
             app:summary="@string/pref_volume_timeout_desc"
             app:dialogTitle="@string/pref_volume_timeout"
+            app:dialogMessage="@string/pref_volume_timeout_desc"
             app:defaultValue=""
             app:useSimpleSummaryProvider="false"
             app:iconSpaceReserved="false" />

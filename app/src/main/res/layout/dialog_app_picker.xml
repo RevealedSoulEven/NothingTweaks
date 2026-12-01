@@ -14,11 +14,15 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="8dp"
+        app:boxBackgroundColor="@color/dialog_field_fill"
         app:boxCornerRadiusBottomEnd="16dp"
         app:boxCornerRadiusBottomStart="16dp"
         app:boxCornerRadiusTopEnd="16dp"
         app:boxCornerRadiusTopStart="16dp"
-        app:boxStrokeColor="?attr/colorPrimary"
+        app:boxStrokeColor="@color/dialog_field_stroke"
+        app:boxStrokeWidth="1dp"
+        app:boxStrokeWidthFocused="1.5dp"
+        app:hintTextColor="@color/menu_accent"
         app:startIconDrawable="@drawable/ic_search"
         app:endIconMode="clear_text">
 
@@ -30,7 +34,7 @@
             android:hint="@string/search_apps"
             android:inputType="text"
             android:maxLines="1"
-            android:textColor="?attr/colorOnSurface" />
+            android:textColor="@color/menu_ink" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <FrameLayout
@@ -53,7 +57,7 @@
             android:layout_gravity="center"
             android:text="@string/no_apps_found"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textColor="@color/menu_detail_secondary"
             android:visibility="gone" />
 
         <com.google.android.material.progressindicator.CircularProgressIndicator

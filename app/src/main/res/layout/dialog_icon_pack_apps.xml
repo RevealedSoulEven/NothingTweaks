@@ -9,9 +9,11 @@
         android:id="@+id/icon_pack_apps_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@null"
         android:minHeight="?attr/actionBarSize"
         app:menu="@menu/icon_pack_apps"
-        app:title="@string/icon_pack_apps_title" />
+        app:title="@string/icon_pack_apps_title"
+        app:titleTextColor="@color/menu_ink" />
 
     <TextView
         android:layout_width="match_parent"
@@ -21,7 +23,7 @@
         android:paddingBottom="4dp"
         android:text="@string/icon_pack_apps_summary"
         android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        android:textColor="@color/menu_detail_secondary" />
 
     <include layout="@layout/dialog_app_picker" />
 </LinearLayout>

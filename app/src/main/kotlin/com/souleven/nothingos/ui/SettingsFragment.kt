@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.text.InputType
+import android.widget.EditText
 import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.view.ViewGroup
@@ -26,7 +27,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.souleven.nothingos.MainHook
 import com.souleven.nothingos.R
 import com.souleven.nothingos.hooks.BatteryCapSeekBarPreference
@@ -232,6 +232,11 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         fun apply(masterOn: Boolean, randomOn: Boolean) {
             random.isEnabled = masterOn
             color.isEnabled = masterOn && !randomOn
+            if (color.isEnabled) {
+                color.refreshSummary()
+            } else {
+                color.summary = getString(R.string.pref_fp_color_desc)
+            }
         }
 
         master.setOnPreferenceChangeListener { _: Preference, newValue: Any ->
@@ -424,6 +429,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             .setView(dialogView)
             .setNegativeButton(android.R.string.cancel, null)
             .create()
+            .glass()
 
         Thread {
             val pm = ctx.packageManager
@@ -503,9 +509,9 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
 
     private fun showCustomEditTextDialog(preference: EditTextPreference) {
         val ctx = context ?: return
-        val dialogView = layoutInflater.inflate(R.layout.dialog_preference_edittext, null)
-        val textInputLayout = dialogView.findViewById<TextInputLayout>(R.id.text_input_layout)
-        val editText = dialogView.findViewById<TextInputEditText>(R.id.edit_text)
+        val builder = MaterialAlertDialogBuilder(ctx)
+        val dialogView = android.view.LayoutInflater.from(builder.context).inflate(R.layout.dialog_preference_edittext, null)
+        val editText = dialogView.findViewById<EditText>(R.id.edit_text)
         val messageView = dialogView.findViewById<TextView>(R.id.dialog_message)
 
         val message = preference.dialogMessage
@@ -514,7 +520,6 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             messageView.visibility = View.VISIBLE
         }
 
-        textInputLayout.hint = preference.dialogTitle ?: preference.title
         editText.setText(preference.text)
         if (editText.text != null) {
             editText.setSelection(editText.text!!.length)
@@ -526,7 +531,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             editText.inputType = InputType.TYPE_CLASS_TEXT
         }
 
-        val dialog = MaterialAlertDialogBuilder(ctx)
+        val dialog = builder
             .setTitle(preference.dialogTitle ?: preference.title)
             .setBackground(ContextCompat.getDrawable(ctx, R.drawable.dialog_background))
             .setView(dialogView)
@@ -538,10 +543,12 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
+            .glass()
 
         dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         dialog.show()
 
+        dialog.findViewById<TextView>(com.google.android.material.R.id.alertTitle)?.labelFor = editText.id
         editText.requestFocus()
         editText.post {
             val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
@@ -555,14 +562,15 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         val entryValues = preference.entryValues ?: return
         val currentIndex = preference.findIndexOfValue(preference.value)
 
+        val builder = MaterialAlertDialogBuilder(ctx)
         val adapter = ArrayAdapter(
-            ctx,
+            builder.context,
             R.layout.dialog_list_item_singlechoice,
             android.R.id.text1,
             entries
         )
 
-        MaterialAlertDialogBuilder(ctx)
+        builder
             .setTitle(preference.dialogTitle ?: preference.title)
             .setBackground(ContextCompat.getDrawable(ctx, R.drawable.dialog_background))
             .setSingleChoiceItems(adapter, currentIndex) { dialog, which ->
@@ -575,7 +583,9 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
                 dialog.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
+            .glass()
+            .apply { show() }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
@@ -696,6 +706,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             .setNeutralButton(R.string.reset_txt, null)
             .setNegativeButton(android.R.string.cancel, null)
             .create()
+            .glass()
 
         dialog.show()
 
@@ -782,6 +793,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
             .setPositiveButton(android.R.string.ok, null)
             .setNeutralButton(R.string.reset_txt, null)
             .create()
+            .glass()
 
         dialog.show()
 

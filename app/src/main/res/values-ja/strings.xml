@@ -73,8 +73,6 @@
     <string name="pref_max_notif_icons_title">通知アイコンの制限</string>
     <string name="pref_max_notif_icons_summary">ステータスバーとAODに表示する通知アイコンの最大数。デフォルトのままにする場合は空白にしてください。</string>
 
-    <string name="pref_reduce_edge_padding_title">端の余白を減らす</string>
-    <string name="pref_reduce_edge_padding_summary">ステータスバーの左右の端の空白部分を減らします。</string>
     <string name="pref_status_bar_padding_title">ステータスバーの端の余白</string>
     <string name="pref_status_bar_padding_summary">左端にスライドするとデフォルト</string>
     <string name="status_bar_padding_default">デフォルト</string>
@@ -140,8 +138,6 @@
     <string name="pref_watermark_desc">デフォルトではオフです。オンにすると、すべてのスクリーンショットに「SN:」+デバイスのシリアル番号が描画されます。</string>
 
     <string name="pref_record_limit">画面録画の画質</string>
-    <string name="pref_record_limit_desc">ScreenMediaRecorderの解像度またはフレームレートの制限を強制します。オフの場合、デフォルトの動作は変更されません。</string>
-    
     <string name="record_limit_off">オフ — デフォルトのまま</string>
     <string name="record_limit_720p">720p</string>
     <string name="record_limit_60fps_1080p">1080p / 60fps</string>
@@ -157,7 +153,6 @@
 
     <string name="pref_fp_color">カスタムカラー</string>
     <string name="pref_fp_color_desc">ランダムがオフの場合に使用されます。</string>
-
     <!-- Device Features -->
     <string name="cat_features">デバイス機能</string>
 
@@ -218,7 +213,6 @@
     <string name="pref_screenshot_disable_flash_desc">スクリーンショット撮影時の白い画面フラッシュを無効にします。</string>
 
     <!-- Essential key -->
-    <string name="pref_essential_key_header">エッセンシャルキー</string>
     <string name="pref_essential_single_title">エッセンシャルキー: 1回押し</string>
     <string name="pref_essential_double_title">エッセンシャルキー: 2回押し</string>
     <string name="pref_essential_triple_title">エッセンシャルキー: 3回押し</string>

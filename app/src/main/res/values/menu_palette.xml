@@ -4,10 +4,19 @@
     <color name="menu_secondary">#B6BEB6</color>
     <color name="menu_detail_secondary">#D3DAD3</color>
     <color name="menu_line">#20FFFFFF</color>
-    <color name="menu_accent">#E4D2FF</color>
-    <color name="menu_accent_track">#CCE4D2FF</color>
-    <color name="menu_accent_muted">#4DE4D2FF</color>
-    <color name="menu_accent_ink">#0E0A18</color>
+    <color name="menu_accent">#9FDCCB</color>
+    <color name="menu_accent_track">#92D3C1</color>
+    <color name="menu_accent_muted">#4D9FDCCB</color>
+    <color name="menu_accent_ink">#10231F</color>
     <color name="menu_status_active">#AEF07C</color>
     <color name="menu_status_inactive">#FFB58D</color>
+
+    <color name="dialog_body_top">#FA242C2D</color>
+    <color name="dialog_body_bottom">#FA151B1D</color>
+    <color name="dialog_field_fill">#111719</color>
+    <color name="dialog_outline">#667573</color>
+    <color name="dialog_outline_variant">#34403F</color>
+    <color name="dialog_track">#384341</color>
+    <color name="dialog_choice_selected">#263C37</color>
+    <color name="dialog_ripple">#309FDCCB</color>
 </resources>

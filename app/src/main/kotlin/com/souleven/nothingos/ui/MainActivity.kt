@@ -99,7 +99,7 @@ class MainActivity : AppCompatActivity() {
                 .mapNotNull { findViewById<View>(it) }
         menuAir.followPanels(findViewById(R.id.content_scroll), { homePanels }, fixed = ::toolbarGlass)
         appBar.addOnOffsetChangedListener(
-            AppBarLayout.OnOffsetChangedListener { _, offset -> menuAir.onHeaderOffsetChanged(offset) }
+            AppBarLayout.OnOffsetChangedListener { _, _ -> menuAir.refreshGeometry() }
         )
         WindowCompat.getInsetsController(window, findViewById<View>(R.id.root)).apply {
             isAppearanceLightStatusBars = false
