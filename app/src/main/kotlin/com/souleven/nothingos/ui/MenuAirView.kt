@@ -52,6 +52,11 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
     private var geometryDirty = true
     private val geometryChanged = ViewTreeObserver.OnScrollChangedListener { refreshGeometry() }
     private val layoutChanged = ViewTreeObserver.OnGlobalLayoutListener { refreshGeometry() }
+    private val frameDriver = ValueAnimator.ofFloat(0f, 1f).apply {
+        repeatCount = ValueAnimator.INFINITE
+        duration = 1000L
+        addUpdateListener { invalidate() }
+    }
 
     fun followPanels(
         viewport: View?,
@@ -130,13 +135,27 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         invalidate()
     }
 
+    private fun updateTicker() {
+        val shouldRun = isAttachedToWindow &&
+            isShown &&
+            windowVisibility == VISIBLE &&
+            ValueAnimator.areAnimatorsEnabled()
+        if (shouldRun) {
+            if (!frameDriver.isStarted) frameDriver.start()
+        } else {
+            if (frameDriver.isStarted) frameDriver.cancel()
+        }
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         viewTreeObserver.addOnScrollChangedListener(geometryChanged)
         viewTreeObserver.addOnGlobalLayoutListener(layoutChanged)
+        updateTicker()
     }
 
     override fun onDetachedFromWindow() {
+        frameDriver.cancel()
         viewTreeObserver.removeOnScrollChangedListener(geometryChanged)
         viewTreeObserver.removeOnGlobalLayoutListener(layoutChanged)
         super.onDetachedFromWindow()
@@ -146,11 +165,16 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         super.onVisibilityAggregated(isVisible)
         previousFrame = 0L
         if (isVisible) refreshGeometry() else clearGesture()
+        updateTicker()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        updateTicker()
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        previousFrame = 0L
         if (hasWindowFocus) refreshGeometry() else clearGesture()
     }
 
@@ -168,7 +192,7 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
             return
         }
         val motionEnabled = ValueAnimator.areAnimatorsEnabled()
-        val animate = motionEnabled && hasWindowFocus() && isShown && windowVisibility == VISIBLE
+        val animate = motionEnabled && isShown && windowVisibility == VISIBLE
         val now = SystemClock.uptimeMillis()
         val dt = if (animate && previousFrame != 0L) (now - previousFrame).coerceAtMost(100L) / 1000f else 0f
         previousFrame = if (animate) now else 0L
@@ -180,10 +204,6 @@ class MenuAirView(context: Context, attrs: AttributeSet) : View(context, attrs) 
         wake?.update(air, dt)
         if (geometryDirty || livePanels) updatePanelUniforms()
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
-        if (animate) {
-            if (pointerId != MotionEvent.INVALID_POINTER_ID || livePanels) postInvalidateOnAnimation()
-            else postInvalidateDelayed(24L)
-        }
     }
 
     private fun updatePanelUniforms() {
