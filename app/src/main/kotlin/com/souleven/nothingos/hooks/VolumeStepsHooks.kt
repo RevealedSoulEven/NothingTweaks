@@ -46,8 +46,6 @@ class VolumeStepsHooks : HookModule {
     }
 
     private var audioServiceRef: WeakReference<Any>? = null
-
-    @Volatile
     private var stockMaxStreamVolume: IntArray? = null
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
@@ -59,8 +57,6 @@ class VolumeStepsHooks : HookModule {
             XposedBridge.log("$TAG [VolumeSteps] AudioService class not found")
             return
         }
-
-        captureStockMaxVolume(audioServiceClass)
 
         try {
             // hook createStreamStates on AudioService to capture stock defaults and apply boot config
@@ -108,8 +104,17 @@ class VolumeStepsHooks : HookModule {
         }
     }
 
-    private fun isSteplessMediaSupported(): Boolean {
-        return (stockMaxStreamVolume?.getOrNull(STREAM_MUSIC) ?: 0) >= 100
+    private fun isSteplessMediaSupported(audioServiceClass: Class<*>): Boolean {
+        val stockMedia = stockMaxStreamVolume?.getOrNull(STREAM_MUSIC) ?: 0
+        if (stockMedia >= 100) return true
+        try {
+            val ntFeaturesClass = XposedHelpers.findClassIfExists("com.nothing.NtFeaturesUtils", audioServiceClass.classLoader)
+            if (ntFeaturesClass != null) {
+                val isSupport = XposedHelpers.callStaticMethod(ntFeaturesClass, "isSupport", intArrayOf(148)) as? Boolean
+                if (isSupport == true) return true
+            }
+        } catch (_: Throwable) {}
+        return false
     }
 
     private fun applyBootConfig(audioService: Any, audioServiceClass: Class<*>) {
@@ -127,7 +132,7 @@ class VolumeStepsHooks : HookModule {
             val alarm = map["alarm"]?.toIntOrNull()?.coerceIn(MIN_STEPS, MAX_STEPS)
 
             val arr = XposedHelpers.getStaticObjectField(audioServiceClass, "MAX_STREAM_VOLUME") as? IntArray ?: return
-            val mediaFactor = if (isSteplessMediaSupported()) 10 else 1
+            val mediaFactor = if (isSteplessMediaSupported(audioServiceClass)) 10 else 1
             if (media != null) arr[STREAM_MUSIC] = media * mediaFactor
             if (ring != null) {
                 arr[STREAM_RING] = ring
@@ -186,15 +191,12 @@ class VolumeStepsHooks : HookModule {
                 restoreStreamToStock(streamStates, maxStreamVolume, STREAM_DTMF, stock[STREAM_DTMF])
                 restoreStreamToStock(streamStates, maxStreamVolume, STREAM_ALARM, stock[STREAM_ALARM])
                 broadcastVolumeChanged(audioService, STREAM_MUSIC)
-                refreshGlyph(audioService, STREAM_MUSIC)
-                refreshGlyph(audioService, STREAM_RING)
-                refreshGlyph(audioService, STREAM_ALARM)
             }
             return
         }
 
         // apply custom steps in real-time
-        val mediaFactor = if (isSteplessMediaSupported()) 10 else 1
+        val mediaFactor = if (isSteplessMediaSupported(audioServiceClass)) 10 else 1
         updateStreamSteps(streamStates, maxStreamVolume, STREAM_MUSIC, media * mediaFactor)
         updateStreamSteps(streamStates, maxStreamVolume, STREAM_RING, ring)
         updateStreamSteps(streamStates, maxStreamVolume, STREAM_SYSTEM, ring)
@@ -204,9 +206,6 @@ class VolumeStepsHooks : HookModule {
         updateStreamSteps(streamStates, maxStreamVolume, STREAM_ALARM, alarm)
 
         broadcastVolumeChanged(audioService, STREAM_MUSIC)
-        refreshGlyph(audioService, STREAM_MUSIC)
-        refreshGlyph(audioService, STREAM_RING)
-        refreshGlyph(audioService, STREAM_ALARM)
     }
 
     private fun updateStreamSteps(
@@ -250,29 +249,6 @@ class VolumeStepsHooks : HookModule {
         stockSteps: Int
     ) {
         updateStreamSteps(streamStates, maxStreamVolume, streamType, stockSteps)
-    }
-
-    private fun refreshGlyph(audioService: Any, streamType: Int) {
-        try {
-            XposedHelpers.getObjectField(audioService, "mNtAudioGlyphService") ?: return
-            val streamStates = XposedHelpers.getObjectField(audioService, "mStreamStates") as? SparseArray<*> ?: return
-            val vss = streamStates.get(streamType) ?: return
-            val device = XposedHelpers.callMethod(audioService, "getDeviceForStream", streamType) as? Int ?: 0
-            val index = XposedHelpers.callMethod(vss, "getIndex", device) as? Int ?: return
-            val method = XposedHelpers.findMethodExact(
-                audioService.javaClass,
-                "sendVolumeUpdate",
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType
-            )
-            method.isAccessible = true
-            method.invoke(audioService, streamType, index, index, 0, device)
-        } catch (t: Throwable) {
-            XposedBridge.log("$TAG [VolumeSteps] failed to refresh Glyph for stream $streamType: ${t.message}")
-        }
     }
 
     private fun broadcastVolumeChanged(audioService: Any, streamType: Int) {
