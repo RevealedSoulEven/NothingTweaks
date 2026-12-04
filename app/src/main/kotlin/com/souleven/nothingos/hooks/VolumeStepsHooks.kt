@@ -191,9 +191,10 @@ class VolumeStepsHooks : HookModule {
                         if (param.args.size < 2) return
 
                         val stream = param.args[0] as? Int ?: return
+                        if (stream != STREAM_RING && stream != STREAM_MUSIC && stream != STREAM_ALARM) return
                         val index = param.args[1] as? Int ?: return
                         val instance = param.thisObject ?: return
-                        val policy = resolveGlyphPolicy(instance.javaClass.classLoader)
+                        val policy = resolveGlyphPolicy(instance.javaClass.classLoader ?: return)
                         // 2a/3a map the index themselves through K0(max, index, w).
                         if (policy.stockScales) return
 
@@ -300,6 +301,15 @@ class VolumeStepsHooks : HookModule {
             return null
         }
         try {
+            val streamStates = XposedHelpers.getObjectField(audioService, "mStreamStates") as? SparseArray<*>
+            val vss = streamStates?.get(stream)
+            if (vss != null) {
+                val indexMax = XposedHelpers.callMethod(vss, "getMaxIndex") as? Int
+                if (indexMax != null && indexMax > 0) return (indexMax + 5) / 10
+            }
+        } catch (_: Throwable) {
+        }
+        try {
             (XposedHelpers.callMethod(audioService, "getStreamMaxVolume", stream) as? Int)?.let { return it }
         } catch (_: Throwable) {
         }
@@ -385,6 +395,9 @@ class VolumeStepsHooks : HookModule {
                 restoreStreamToStock(streamStates, maxStreamVolume, STREAM_DTMF, stock[STREAM_DTMF])
                 restoreStreamToStock(streamStates, maxStreamVolume, STREAM_ALARM, stock[STREAM_ALARM])
                 broadcastVolumeChanged(audioService, STREAM_MUSIC)
+                refreshGlyph(audioService, STREAM_MUSIC)
+                refreshGlyph(audioService, STREAM_RING)
+                refreshGlyph(audioService, STREAM_ALARM)
             }
             return
         }
@@ -400,6 +413,9 @@ class VolumeStepsHooks : HookModule {
         updateStreamSteps(streamStates, maxStreamVolume, STREAM_ALARM, alarm)
 
         broadcastVolumeChanged(audioService, STREAM_MUSIC)
+        refreshGlyph(audioService, STREAM_MUSIC)
+        refreshGlyph(audioService, STREAM_RING)
+        refreshGlyph(audioService, STREAM_ALARM)
     }
 
     private fun updateStreamSteps(
@@ -443,6 +459,29 @@ class VolumeStepsHooks : HookModule {
         stockSteps: Int
     ) {
         updateStreamSteps(streamStates, maxStreamVolume, streamType, stockSteps)
+    }
+
+    private fun refreshGlyph(audioService: Any, streamType: Int) {
+        try {
+            XposedHelpers.getObjectField(audioService, "mNtAudioGlyphService") ?: return
+            val streamStates = XposedHelpers.getObjectField(audioService, "mStreamStates") as? SparseArray<*> ?: return
+            val vss = streamStates.get(streamType) ?: return
+            val device = XposedHelpers.callMethod(audioService, "getDeviceForStream", streamType) as? Int ?: 0
+            val index = XposedHelpers.callMethod(vss, "getIndex", device) as? Int ?: return
+            val method = XposedHelpers.findMethodExact(
+                audioService.javaClass,
+                "sendVolumeUpdate",
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType
+            )
+            method.isAccessible = true
+            method.invoke(audioService, streamType, index, index, 0, device)
+        } catch (t: Throwable) {
+            XposedBridge.log("$TAG [VolumeSteps] failed to refresh Glyph for stream $streamType: ${t.message}")
+        }
     }
 
     private fun broadcastVolumeChanged(audioService: Any, streamType: Int) {
