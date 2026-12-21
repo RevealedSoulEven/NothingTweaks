@@ -12,6 +12,7 @@ import com.souleven.nothingos.hooks.VolumeHooks
 import com.souleven.nothingos.hooks.NavBarHooks
 import com.souleven.nothingos.hooks.ImeNavBarHooks
 import com.souleven.nothingos.hooks.AIClipboardHooks
+import com.souleven.nothingos.hooks.BiometricPromptHooks
 import com.souleven.nothingos.hooks.MiscHooks
 import com.souleven.nothingos.hooks.PowerMenuHooks
 import com.souleven.nothingos.hooks.BackGestureKillHooks
@@ -101,6 +102,7 @@ class MainHook : IXposedHookLoadPackage {
             hooks.add("EarphoneIconHooks" to EarphoneIconHooks())
             hooks.add("ClockHooks" to ClockHooks())
             hooks.add("FingerprintHooks" to FingerprintHooks())
+            hooks.add("BiometricPromptHooks" to BiometricPromptHooks())
             hooks.add("AIClipboardHooks" to AIClipboardHooks())
             hooks.add("MiscHooks" to MiscHooks())
             hooks.add("PowerMenuHooks" to PowerMenuHooks())

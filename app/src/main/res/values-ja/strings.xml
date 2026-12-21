@@ -154,6 +154,8 @@
     <string name="pref_fp_random_desc">センサーに触れるたびに新しい色になります。自分で色を選ぶ場合はこれをオフにしてください。</string>
 
     <string name="pref_fp_color">カスタムカラー</string>
+    <string name="pref_keep_biometric_prompt_title">認証画面を開いたままにする</string>
+    <string name="pref_keep_biometric_prompt_summary">外側のタップやスワイプの中断では画面は閉じません</string>
     <string name="pref_fp_color_desc">ランダムがオフの場合に使用されます。</string>
     <!-- Device Features -->
     <string name="cat_features">デバイス機能</string>

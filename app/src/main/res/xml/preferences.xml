@@ -463,6 +463,13 @@
             app:title="@string/pref_fp_color"
             app:defaultValue="#FFD71921"
             app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            app:key="pref_keep_biometric_prompt"
+            app:title="@string/pref_keep_biometric_prompt_title"
+            app:summary="@string/pref_keep_biometric_prompt_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <!-- 9. System -->

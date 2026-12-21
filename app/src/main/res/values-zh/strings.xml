@@ -154,6 +154,8 @@
     <string name="pref_fp_random_desc">每次触摸传感器时都会随机变换颜色。如果您想自定义颜色，请关闭此选项。</string>
 
     <string name="pref_fp_color">自定义颜色</string>
+    <string name="pref_keep_biometric_prompt_title">保持验证窗口打开</string>
+    <string name="pref_keep_biometric_prompt_summary">点击窗口外部或中途取消上滑不会关闭</string>
     <string name="pref_fp_color_desc">当随机变色关闭时使用的固定颜色。</string>
     <!-- Device Features -->
     <string name="cat_features">设备功能</string>
