@@ -154,6 +154,8 @@
     <string name="pref_fp_random_desc">Sensöre her dokunduğunuzda yeni bir renk. Kendi renginizi seçmek için aşağıdan bunu kapatın.</string>
 
     <string name="pref_fp_color">Özel renk</string>
+    <string name="pref_keep_biometric_prompt_title">Doğrulama penceresini açık tut</string>
+    <string name="pref_keep_biometric_prompt_summary">Dışarıya dokunmak veya yarıda bırakılan kaydırma pencereyi kapatmaz</string>
     <string name="pref_fp_color_desc">Rastgele kapalıyken kullanılır.</string>
     <!-- Device Features -->
     <string name="cat_features">Cihaz Özellikleri</string>

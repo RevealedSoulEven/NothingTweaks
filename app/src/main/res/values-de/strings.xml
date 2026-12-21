@@ -154,6 +154,8 @@
     <string name="pref_fp_random_desc">Eine neue Farbe bei jedem Berühren des Sensors. Schalte dies aus, um unten eine eigene Farbe auszuwählen.</string>
 
     <string name="pref_fp_color">Eigene Farbe</string>
+    <string name="pref_keep_biometric_prompt_title">Bestätigungsfenster offen halten</string>
+    <string name="pref_keep_biometric_prompt_summary">Tippen außerhalb oder abgebrochenes Wischen schließt das Fenster nicht</string>
     <string name="pref_fp_color_desc">Wird verwendet, wenn Zufall ausgeschaltet ist.</string>
     <!-- Device Features -->
     <string name="cat_features">Gerätefunktionen</string>

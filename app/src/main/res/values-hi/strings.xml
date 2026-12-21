@@ -154,6 +154,8 @@
     <string name="pref_fp_random_desc">हर बार जब आप सेंसर को छूते हैं तो एक नया रंग। अपना रंग चुनने के लिए इसे नीचे से बंद करें।</string>
 
     <string name="pref_fp_color">कस्टम रंग</string>
+    <string name="pref_keep_biometric_prompt_title">सत्यापन विंडो खुली रखें</string>
+    <string name="pref_keep_biometric_prompt_summary">बाहर टैप करने या स्वाइप बीच में छोड़ने से विंडो बंद नहीं होगी</string>
     <string name="pref_fp_color_desc">यादृच्छिक बंद होने पर उपयोग किया जाता है।</string>
     <!-- Device Features -->
     <string name="cat_features">डिवाइस की विशेषताएं</string>

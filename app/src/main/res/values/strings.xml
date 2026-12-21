@@ -153,6 +153,8 @@
     <string name="pref_fp_random_desc">A fresh colour each time you touch the sensor. Turn this off to choose your own colour below.</string>
 
     <string name="pref_fp_color">Custom colour</string>
+    <string name="pref_keep_biometric_prompt_title">Keep verification prompt open</string>
+    <string name="pref_keep_biometric_prompt_summary">Tapping outside or cancelling a swipe up does not close the prompt</string>
     <string name="pref_fp_color_desc">Used when random colour is off.</string>
     <!-- Device Features -->
     <string name="cat_features">Device Features</string>
