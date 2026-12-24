@@ -144,7 +144,7 @@ class SettingsHooks : HookModule {
                         XposedBridge.hookMethod(method, object : XC_MethodHook() {
                             override fun afterHookedMethod(param: MethodHookParam) {
                                 val key = param.args.getOrNull(0) as? String
-                                if (PREF_KEY_ITEM == key) {
+                                if (PREF_KEY_ITEM == key || ModuleListHooks.ROW_KEY == key) {
                                     param.result = true
                                 }
                             }
@@ -606,7 +606,9 @@ class SettingsHooks : HookModule {
         SettingsBuilder.updateActivityTitle(act)
     }
 
-    private fun readIntegrationPref(context: Context, prefs: Prefs): Boolean {
+    internal fun readIntegrationPref(
+        context: Context, prefs: Prefs, key: String = "pref_integrate_settings", def: Boolean = true
+    ): Boolean {
         // ask the provider first, it stays fresh across processes
         try {
             val bundle = context.contentResolver.call(
@@ -615,8 +617,8 @@ class SettingsHooks : HookModule {
                 null,
                 null
             )
-            if (bundle != null && bundle.containsKey("pref_integrate_settings")) {
-                return bundle.getBoolean("pref_integrate_settings", true)
+            if (bundle != null && bundle.containsKey(key)) {
+                return bundle.getBoolean(key, def)
             }
         } catch (_: Throwable) {}
 
@@ -630,12 +632,12 @@ class SettingsHooks : HookModule {
             if (file.exists() && file.canRead()) {
                 try {
                     val text = file.readText()
-                    val hasTrue = text.contains("\"pref_integrate_settings\" value=\"true\"") ||
-                            text.contains("name=\"pref_integrate_settings\">true<") ||
-                            text.contains("\"pref_integrate_settings\">1<")
-                    val hasFalse = text.contains("\"pref_integrate_settings\" value=\"false\"") ||
-                            text.contains("name=\"pref_integrate_settings\">false<") ||
-                            text.contains("\"pref_integrate_settings\">0<")
+                    val hasTrue = text.contains("\"$key\" value=\"true\"") ||
+                            text.contains("name=\"$key\">true<") ||
+                            text.contains("\"$key\">1<")
+                    val hasFalse = text.contains("\"$key\" value=\"false\"") ||
+                            text.contains("name=\"$key\">false<") ||
+                            text.contains("\"$key\">0<")
                     if (hasTrue) return true
                     if (hasFalse) return false
                 } catch (t: Throwable) {
@@ -645,7 +647,7 @@ class SettingsHooks : HookModule {
         }
 
         // last resort: cached value, default on
-        return prefs.getBoolean("pref_integrate_settings", true)
+        return prefs.getBoolean(key, def)
     }
 
     private fun injectNothingTweaksPreference(
@@ -1008,7 +1010,7 @@ class SettingsHooks : HookModule {
         return null
     }
 
-    private fun findPref(fragment: Any, screen: Any, key: String): Any? {
+    internal fun findPref(fragment: Any, screen: Any, key: String): Any? {
         // walk the real preference list first, it does not depend on method names
         val inScreen = findPrefInGroup(screen, key)
         if (inScreen != null) return inScreen
@@ -1037,7 +1039,7 @@ class SettingsHooks : HookModule {
         return null
     }
 
-    private fun getPrefKey(pref: Any?): String? {
+    internal fun getPrefKey(pref: Any?): String? {
         if (pref == null) return null
         try {
             val key = XposedHelpers.callMethod(pref, "getKey") as? String
@@ -1200,7 +1202,7 @@ class SettingsHooks : HookModule {
         return null
     }
 
-    private fun addPref(group: Any, child: Any): Boolean {
+    internal fun addPref(group: Any, child: Any): Boolean {
         val list = getPreferenceList(group)
         if (list != null && list.contains(child)) return true
 
@@ -1325,7 +1327,7 @@ class SettingsHooks : HookModule {
         return null
     }
 
-    private fun setPrefKey(pref: Any, key: String) {
+    internal fun setPrefKey(pref: Any, key: String) {
         // normal setKey first
         try {
             XposedHelpers.callMethod(pref, "setKey", key)
@@ -1362,7 +1364,7 @@ class SettingsHooks : HookModule {
         } catch (_: Throwable) {}
     }
 
-    private fun setPrefTitle(pref: Any, title: CharSequence) {
+    internal fun setPrefTitle(pref: Any, title: CharSequence) {
         // normal setTitle first
         try {
             XposedHelpers.callMethod(pref, "setTitle", title)
@@ -1386,7 +1388,7 @@ class SettingsHooks : HookModule {
         } catch (_: Throwable) {}
     }
 
-    private fun setPrefSummary(pref: Any, summary: CharSequence) {
+    internal fun setPrefSummary(pref: Any, summary: CharSequence) {
         // normal setSummary first
         try {
             XposedHelpers.callMethod(pref, "setSummary", summary)
@@ -1411,7 +1413,7 @@ class SettingsHooks : HookModule {
         } catch (_: Throwable) {}
     }
 
-    private fun setPrefOrder(pref: Any, order: Int) {
+    internal fun setPrefOrder(pref: Any, order: Int) {
         // normal setOrder first
         try {
             XposedHelpers.callMethod(pref, "setOrder", order)
@@ -1507,7 +1509,7 @@ class SettingsHooks : HookModule {
         return null
     }
 
-    private fun setPrefIcon(pref: Any, icon: Drawable) {
+    internal fun setPrefIcon(pref: Any, icon: Drawable) {
         // normal setIcon first
         try {
             XposedHelpers.callMethod(pref, "setIcon", icon)
@@ -1589,7 +1591,7 @@ class SettingsHooks : HookModule {
 
     private var cachedLayoutResField: java.lang.reflect.Field? = null
 
-    private fun getPrefLayoutResource(pref: Any): Int {
+    internal fun getPrefLayoutResource(pref: Any): Int {
         // normal getter first
         try {
             val res = XposedHelpers.callMethod(pref, "getLayoutResource") as? Int
@@ -1653,7 +1655,7 @@ class SettingsHooks : HookModule {
         return 0
     }
 
-    private fun setPrefLayoutResource(pref: Any, resId: Int) {
+    internal fun setPrefLayoutResource(pref: Any, resId: Int) {
         if (resId == 0) return
         // standard setLayoutResource
         try {

@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">ブラウザを開けません</string>
     <string name="toast_settings_scope">設定に統合されました。（LSPosedのスコープで「設定」がオンになっていることを確認してください）</string>
     <string name="toast_reboot_required">この機能を有効にするには、スマートフォンを再起動してください。</string>
+    <string name="module_list_pref_title">Xposedモジュール一覧</string>
+    <string name="module_list_pref_summary">設定にインストール済みモジュールの一覧を追加します。反映するには設定を再起動してください</string>
+    <string name="module_list_title">モジュール</string>
+    <string name="module_list_summary">インストール済みのXposedモジュールにすばやくアクセスします。</string>
+    <string name="module_long_press_title">長押しでスコープを開く</string>
+    <string name="module_long_press_summary">root権限が必要です。モジュールを長押しするとVectorまたはLSPosedが開きます</string>
+    <string name="module_list_show_no_ui">UIのないモジュールを表示</string>
+    <string name="module_list_hide_no_ui">UIのないモジュールを非表示</string>
+    <string name="module_filter_title">アプリ一覧のモジュールフィルタ</string>
+    <string name="module_filter_summary">アプリ一覧に「モジュール」フィルタを追加します。反映するには設定を再起動してください</string>
+    <string name="module_order_title">モジュールの順序</string>
+    <string name="module_order_summary">ドラッグしてモジュール一覧を並べ替えます</string>
+    <string name="module_order_reset">アルファベット順に戻す</string>
+    <string name="module_open_manager">モジュールマネージャーを開く</string>
+    <string name="apps_ui_menu_title">UIのないアプリを隠すオプション</string>
+    <string name="apps_ui_menu_summary">アプリ一覧の三点メニューに追加します。反映するには設定を再起動してください</string>
+    <string name="apps_show_no_ui">UIのないアプリを表示</string>
+    <string name="apps_hide_no_ui">UIのないアプリを非表示</string>
+    <string name="module_manager_title">モジュールマネージャーボタン</string>
+    <string name="module_manager_summary">root権限が必要です。モジュール画面にVectorまたはLSPosedのボタンを追加します</string>
 </resources>

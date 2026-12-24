@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">Unable to open browser</string>
     <string name="toast_settings_scope">Integrated into Settings. (Make sure \'Settings\' is checked in LSPosed scope)</string>
     <string name="toast_reboot_required">Please reboot your phone to enable this feature.</string>
+    <string name="module_list_pref_title">Xposed modules list</string>
+    <string name="module_list_pref_summary">Adds a list of installed modules to Settings. Restart Settings to apply</string>
+    <string name="module_list_title">Modules</string>
+    <string name="module_list_summary">Quickly access installed Xposed modules.</string>
+    <string name="module_long_press_title">Hold a module to open its scope</string>
+    <string name="module_long_press_summary">Needs root. Hold a module to open Vector or LSPosed</string>
+    <string name="module_list_show_no_ui">Show modules without UI</string>
+    <string name="module_list_hide_no_ui">Hide modules without UI</string>
+    <string name="module_filter_title">Modules filter in app list</string>
+    <string name="module_filter_summary">Adds a Modules filter to the Apps list. Restart Settings to apply</string>
+    <string name="module_order_title">Module order</string>
+    <string name="module_order_summary">Drag to arrange the Modules list</string>
+    <string name="module_order_reset">Back to alphabetical order</string>
+    <string name="module_open_manager">Open module manager</string>
+    <string name="apps_ui_menu_title">Hide apps without UI option</string>
+    <string name="apps_ui_menu_summary">Adds it to the three-dot menu of the Apps list. Restart Settings to apply</string>
+    <string name="apps_show_no_ui">Show apps without UI</string>
+    <string name="apps_hide_no_ui">Hide apps without UI</string>
+    <string name="module_manager_title">Module manager button</string>
+    <string name="module_manager_summary">Needs root. Adds a Vector or LSPosed button to the Modules page</string>
 </resources>

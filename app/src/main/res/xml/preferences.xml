@@ -14,6 +14,41 @@
             app:summary="@string/pref_integrate_settings_summary"
             app:defaultValue="true"
             app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="pref_module_list"
+            app:title="@string/module_list_pref_title"
+            app:summary="@string/module_list_pref_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="pref_module_manager"
+            app:title="@string/module_manager_title"
+            app:summary="@string/module_manager_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <Preference
+            app:key="pref_module_order"
+            app:title="@string/module_order_title"
+            app:summary="@string/module_order_summary"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="pref_module_filter"
+            app:title="@string/module_filter_title"
+            app:summary="@string/module_filter_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="pref_module_ui_menu"
+            app:title="@string/apps_ui_menu_title"
+            app:summary="@string/apps_ui_menu_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            app:key="pref_module_long_press"
+            app:title="@string/module_long_press_title"
+            app:summary="@string/module_long_press_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <!-- 1. Status Bar -->

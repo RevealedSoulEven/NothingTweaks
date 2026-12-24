@@ -39,6 +39,11 @@
             android:directBootAware="true"
             android:exported="true" />
 
+        <provider
+            android:name=".hooks.ModuleScopeProvider"
+            android:authorities="com.souleven.nothingos.scope"
+            android:exported="true" />
+
         <activity
             android:name=".ui.MainActivity"
             android:exported="true">

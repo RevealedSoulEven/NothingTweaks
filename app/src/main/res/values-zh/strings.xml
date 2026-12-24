@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">无法打开浏览器</string>
     <string name="toast_settings_scope">已集成到设置中。（请确保在 LSPosed 作用域中勾选“设置”）</string>
     <string name="toast_reboot_required">请重启手机以启用此功能。</string>
+    <string name="module_list_pref_title">Xposed 模块列表</string>
+    <string name="module_list_pref_summary">在设置中添加已安装模块列表。重启设置后生效</string>
+    <string name="module_list_title">模块</string>
+    <string name="module_list_summary">快速访问已安装的 Xposed 模块。</string>
+    <string name="module_long_press_title">长按打开作用域</string>
+    <string name="module_long_press_summary">需要 root 权限。长按模块即可打开 Vector 或 LSPosed</string>
+    <string name="module_list_show_no_ui">显示无界面的模块</string>
+    <string name="module_list_hide_no_ui">隐藏无界面的模块</string>
+    <string name="module_filter_title">应用列表中的模块筛选</string>
+    <string name="module_filter_summary">在应用列表中添加“模块”筛选项。重启设置后生效</string>
+    <string name="module_order_title">模块顺序</string>
+    <string name="module_order_summary">拖动以排列模块列表</string>
+    <string name="module_order_reset">恢复字母顺序</string>
+    <string name="module_open_manager">打开模块管理器</string>
+    <string name="apps_ui_menu_title">隐藏无界面应用的选项</string>
+    <string name="apps_ui_menu_summary">添加到应用列表的三点菜单中。重启设置后生效</string>
+    <string name="apps_show_no_ui">显示无界面的应用</string>
+    <string name="apps_hide_no_ui">隐藏无界面的应用</string>
+    <string name="module_manager_title">模块管理器按钮</string>
+    <string name="module_manager_summary">需要 root 权限。在模块页面添加 Vector 或 LSPosed 按钮</string>
 </resources>

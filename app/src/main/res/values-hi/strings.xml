@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">ब्राउज़र खोलने में असमर्थ</string>
     <string name="toast_settings_scope">सेटिंग्स में एकीकृत। (सुनिश्चित करें कि LSPosed स्कोप में \'सेटिंग्स\' चयनित है)</string>
     <string name="toast_reboot_required">इस सुविधा को सक्षम करने के लिए कृपया अपना फ़ोन पुनः चालू करें।</string>
+    <string name="module_list_pref_title">Xposed मॉड्यूल सूची</string>
+    <string name="module_list_pref_summary">सेटिंग्स में इंस्टॉल किए गए मॉड्यूल की सूची जोड़ता है। लागू करने के लिए सेटिंग्स रीस्टार्ट करें</string>
+    <string name="module_list_title">मॉड्यूल</string>
+    <string name="module_list_summary">इंस्टॉल किए गए Xposed मॉड्यूल तक तुरंत पहुँचें।</string>
+    <string name="module_long_press_title">दबाकर रखने पर स्कोप खोलें</string>
+    <string name="module_long_press_summary">रूट ज़रूरी है। Vector या LSPosed खोलने के लिए मॉड्यूल को दबाकर रखें</string>
+    <string name="module_list_show_no_ui">बिना UI वाले मॉड्यूल दिखाएँ</string>
+    <string name="module_list_hide_no_ui">बिना UI वाले मॉड्यूल छिपाएँ</string>
+    <string name="module_filter_title">ऐप सूची में मॉड्यूल फ़िल्टर</string>
+    <string name="module_filter_summary">ऐप सूची में मॉड्यूल फ़िल्टर जोड़ता है। लागू करने के लिए सेटिंग्स रीस्टार्ट करें</string>
+    <string name="module_order_title">मॉड्यूल का क्रम</string>
+    <string name="module_order_summary">मॉड्यूल सूची को खींचकर व्यवस्थित करें</string>
+    <string name="module_order_reset">वर्णानुक्रम पर लौटें</string>
+    <string name="module_open_manager">मॉड्यूल मैनेजर खोलें</string>
+    <string name="apps_ui_menu_title">बिना UI वाले ऐप छिपाने का विकल्प</string>
+    <string name="apps_ui_menu_summary">इसे ऐप सूची के तीन-बिंदु मेन्यू में जोड़ता है। लागू करने के लिए सेटिंग्स रीस्टार्ट करें</string>
+    <string name="apps_show_no_ui">बिना UI वाले ऐप दिखाएँ</string>
+    <string name="apps_hide_no_ui">बिना UI वाले ऐप छिपाएँ</string>
+    <string name="module_manager_title">मॉड्यूल मैनेजर बटन</string>
+    <string name="module_manager_summary">रूट ज़रूरी है। मॉड्यूल पेज पर Vector या LSPosed बटन जोड़ता है</string>
 </resources>

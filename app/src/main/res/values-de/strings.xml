@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">Browser kann nicht geöffnet werden</string>
     <string name="toast_settings_scope">In die Einstellungen integriert. (Stelle sicher, dass \'Einstellungen\' im LSPosed-Geltungsbereich aktiviert ist)</string>
     <string name="toast_reboot_required">Bitte starte dein Telefon neu, um diese Funktion zu aktivieren.</string>
+    <string name="module_list_pref_title">Xposed-Modulliste</string>
+    <string name="module_list_pref_summary">Fügt den Einstellungen eine Liste der installierten Module hinzu. Zum Anwenden Einstellungen neu starten</string>
+    <string name="module_list_title">Module</string>
+    <string name="module_list_summary">Schneller Zugriff auf installierte Xposed-Module.</string>
+    <string name="module_long_press_title">Gedrückt halten öffnet den Geltungsbereich</string>
+    <string name="module_long_press_summary">Root erforderlich. Modul gedrückt halten, um Vector oder LSPosed zu öffnen</string>
+    <string name="module_list_show_no_ui">Module ohne Oberfläche anzeigen</string>
+    <string name="module_list_hide_no_ui">Module ohne Oberfläche ausblenden</string>
+    <string name="module_filter_title">Modulfilter in der App-Liste</string>
+    <string name="module_filter_summary">Fügt der App-Liste den Filter „Module“ hinzu. Zum Anwenden Einstellungen neu starten</string>
+    <string name="module_order_title">Modulreihenfolge</string>
+    <string name="module_order_summary">Modulliste durch Ziehen anordnen</string>
+    <string name="module_order_reset">Zurück zur alphabetischen Reihenfolge</string>
+    <string name="module_open_manager">Modulverwaltung öffnen</string>
+    <string name="apps_ui_menu_title">Option zum Ausblenden von Apps ohne Oberfläche</string>
+    <string name="apps_ui_menu_summary">Ergänzt das Dreipunktmenü der App-Liste. Zum Anwenden Einstellungen neu starten</string>
+    <string name="apps_show_no_ui">Apps ohne Oberfläche anzeigen</string>
+    <string name="apps_hide_no_ui">Apps ohne Oberfläche ausblenden</string>
+    <string name="module_manager_title">Schaltfläche für die Modulverwaltung</string>
+    <string name="module_manager_summary">Root erforderlich. Fügt der Modulseite eine Vector- oder LSPosed-Schaltfläche hinzu</string>
 </resources>

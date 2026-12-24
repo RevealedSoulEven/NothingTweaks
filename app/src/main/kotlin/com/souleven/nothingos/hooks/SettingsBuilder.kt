@@ -997,6 +997,13 @@ object SettingsBuilder {
                     ?: (newValObj as? String)?.toBooleanStrictOrNull()
                     ?: (newValObj as? Number)?.let { it.toInt() != 0 }
                     ?: false
+                if ((key == "pref_module_long_press" || key == "pref_module_manager") && newVal) {
+                    ModuleRoot.request(context) {
+                        RemotePreferenceProvider.putPrefBoolean(context, key, true)
+                        setSwitchChecked(pref, true)
+                    }
+                    return@setPrefChangeListener false
+                }
                 RemotePreferenceProvider.putPrefBoolean(context, key, newVal)
                 setSwitchChecked(pref, newVal)
                 if (newVal && requiresReboot) {
@@ -1624,6 +1631,19 @@ object SettingsBuilder {
                                     val defInt = defaultVal?.toIntOrNull() ?: minVal
                                     val unit = if (key.contains("padding")) "dp" else if (key.contains("cap") || key.contains("battery")) "%" else ""
                                     addSeekBar(currentCategory, key, title, summary, minVal, maxVal, defInt, unit, requiresReboot, explicitOrder)
+                                }
+                                key.startsWith("pref_module_") && !ModuleListHooks.supported -> {}
+                                key == "pref_module_order" -> {
+                                    val orderPref = newPref(plainPrefClass)
+                                    setPrefKey(orderPref, key)
+                                    setPrefTitle(orderPref, title)
+                                    setPrefSummary(orderPref, summary)
+                                    setPrefOrder(orderPref, explicitOrder)
+                                    setPrefClickListener(orderPref) {
+                                        val act = XposedHelpers.callMethod(fragment, "getActivity") as? Activity
+                                        if (act != null) ModuleOrderList.showInSettings(act)
+                                    }
+                                    addPref(currentCategory, orderPref)
                                 }
                                 tag == "SwitchPreferenceCompat" || tag.endsWith("SwitchPreference") -> {
                                     val defBool = defaultVal?.toBooleanStrictOrNull() ?: false
