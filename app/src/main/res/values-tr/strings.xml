@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">Tarayıcı açılamıyor</string>
     <string name="toast_settings_scope">Ayarlar\'a entegre edildi. (LSPosed kapsamında \'Ayarlar\'ın işaretli olduğundan emin olun)</string>
     <string name="toast_reboot_required">Bu özelliği etkinleştirmek için lütfen telefonunuzu yeniden başlatın.</string>
+    <string name="module_list_pref_title">Xposed modül listesi</string>
+    <string name="module_list_pref_summary">Ayarlar’a yüklü modüllerin listesini ekler. Uygulamak için Ayarlar’ı yeniden başlatın</string>
+    <string name="module_list_title">Modüller</string>
+    <string name="module_list_summary">Yüklü Xposed modüllerine hızlıca erişin.</string>
+    <string name="module_long_press_title">Basılı tutunca kapsamı aç</string>
+    <string name="module_long_press_summary">Root gerekir. Modülü basılı tutunca Vector ya da LSPosed açılır</string>
+    <string name="module_list_show_no_ui">Arayüzü olmayan modülleri göster</string>
+    <string name="module_list_hide_no_ui">Arayüzü olmayan modülleri gizle</string>
+    <string name="module_filter_title">Uygulama listesinde modül filtresi</string>
+    <string name="module_filter_summary">Uygulamalar listesine Modüller filtresi ekler. Uygulamak için Ayarlar’ı yeniden başlatın</string>
+    <string name="module_order_title">Modül sırası</string>
+    <string name="module_order_summary">Modüller listesini sürükleyerek düzenleyin</string>
+    <string name="module_order_reset">Alfabetik sıraya dön</string>
+    <string name="module_open_manager">Modül yöneticisini aç</string>
+    <string name="apps_ui_menu_title">Arayüzsüz uygulamaları gizleme seçeneği</string>
+    <string name="apps_ui_menu_summary">Uygulamalar listesinin üç nokta menüsüne ekler. Uygulamak için Ayarlar’ı yeniden başlatın</string>
+    <string name="apps_show_no_ui">Arayüzü olmayan uygulamaları göster</string>
+    <string name="apps_hide_no_ui">Arayüzü olmayan uygulamaları gizle</string>
+    <string name="module_manager_title">Modül yöneticisi düğmesi</string>
+    <string name="module_manager_summary">Root gerekir. Modüller ekranına Vector ya da LSPosed düğmesi ekler</string>
 </resources>

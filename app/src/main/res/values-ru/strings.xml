@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">Не удалось открыть браузер</string>
     <string name="toast_settings_scope">Интегрировано в Настройки. (Убедитесь, что \'Настройки\' отмечены в области видимости LSPosed)</string>
     <string name="toast_reboot_required">Перезагрузите телефон, чтобы включить эту функцию.</string>
+    <string name="module_list_pref_title">Список модулей Xposed</string>
+    <string name="module_list_pref_summary">Добавляет в Настройки список установленных модулей. Перезапустите Настройки, чтобы применить</string>
+    <string name="module_list_title">Модули</string>
+    <string name="module_list_summary">Быстрый доступ к установленным модулям Xposed.</string>
+    <string name="module_long_press_title">Удержание открывает область действия</string>
+    <string name="module_long_press_summary">Нужен root. Удерживайте модуль, чтобы открыть Vector или LSPosed</string>
+    <string name="module_list_show_no_ui">Показывать модули без интерфейса</string>
+    <string name="module_list_hide_no_ui">Скрыть модули без интерфейса</string>
+    <string name="module_filter_title">Фильтр модулей в списке приложений</string>
+    <string name="module_filter_summary">Добавляет фильтр «Модули» в список приложений. Перезапустите Настройки, чтобы применить</string>
+    <string name="module_order_title">Порядок модулей</string>
+    <string name="module_order_summary">Перетаскивайте, чтобы упорядочить список модулей</string>
+    <string name="module_order_reset">Вернуть алфавитный порядок</string>
+    <string name="module_open_manager">Открыть менеджер модулей</string>
+    <string name="apps_ui_menu_title">Пункт скрытия приложений без интерфейса</string>
+    <string name="apps_ui_menu_summary">Добавляет его в меню «три точки» списка приложений. Перезапустите Настройки, чтобы применить</string>
+    <string name="apps_show_no_ui">Показывать приложения без интерфейса</string>
+    <string name="apps_hide_no_ui">Скрыть приложения без интерфейса</string>
+    <string name="module_manager_title">Кнопка менеджера модулей</string>
+    <string name="module_manager_summary">Нужен root. Добавляет кнопку Vector или LSPosed на страницу модулей</string>
 </resources>

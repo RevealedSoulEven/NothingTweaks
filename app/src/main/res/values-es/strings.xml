@@ -249,4 +249,24 @@
     <string name="toast_browser_unavailable">No se puede abrir el navegador</string>
     <string name="toast_settings_scope">Integrado en Ajustes. (Asegúrate de que \'Ajustes\' esté marcado en el ámbito de LSPosed)</string>
     <string name="toast_reboot_required">Reinicia tu teléfono para activar esta función.</string>
+    <string name="module_list_pref_title">Lista de módulos Xposed</string>
+    <string name="module_list_pref_summary">Añade a Ajustes una lista de los módulos instalados. Reinicia Ajustes para aplicar</string>
+    <string name="module_list_title">Módulos</string>
+    <string name="module_list_summary">Accede rápidamente a los módulos Xposed instalados.</string>
+    <string name="module_long_press_title">Mantener pulsado para abrir el ámbito</string>
+    <string name="module_long_press_summary">Requiere root. Mantén pulsado un módulo para abrir Vector o LSPosed</string>
+    <string name="module_list_show_no_ui">Mostrar módulos sin interfaz</string>
+    <string name="module_list_hide_no_ui">Ocultar módulos sin interfaz</string>
+    <string name="module_filter_title">Filtro de módulos en la lista de apps</string>
+    <string name="module_filter_summary">Añade el filtro Módulos a la lista de apps. Reinicia Ajustes para aplicar</string>
+    <string name="module_order_title">Orden de los módulos</string>
+    <string name="module_order_summary">Arrastra para ordenar la lista de módulos</string>
+    <string name="module_order_reset">Volver al orden alfabético</string>
+    <string name="module_open_manager">Abrir el gestor de módulos</string>
+    <string name="apps_ui_menu_title">Opción para ocultar apps sin interfaz</string>
+    <string name="apps_ui_menu_summary">La añade al menú de tres puntos de la lista de apps. Reinicia Ajustes para aplicar</string>
+    <string name="apps_show_no_ui">Mostrar apps sin interfaz</string>
+    <string name="apps_hide_no_ui">Ocultar apps sin interfaz</string>
+    <string name="module_manager_title">Botón del gestor de módulos</string>
+    <string name="module_manager_summary">Requiere root. Añade un botón de Vector o LSPosed a la página de módulos</string>
 </resources>

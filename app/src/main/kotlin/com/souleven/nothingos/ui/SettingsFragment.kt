@@ -69,6 +69,46 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         requireRebootOnEnable("pref_disable_flag_secure")
         requireRebootOnEnable(PowerButtonHooks.KEY_CUSTOM_APP)
 
+        // ask for root only when this option is switched on
+        findPreference<SwitchPreferenceCompat>("pref_module_manager")?.setOnPreferenceChangeListener { p, value ->
+            if (value == false) return@setOnPreferenceChangeListener true
+            com.souleven.nothingos.hooks.ModuleRoot.request(p.context) {
+                (p as SwitchPreferenceCompat).isChecked = true
+            }
+            false
+        }
+        findPreference<SwitchPreferenceCompat>("pref_module_long_press")?.setOnPreferenceChangeListener { p, value ->
+            if (value == false) return@setOnPreferenceChangeListener true
+            com.souleven.nothingos.hooks.ModuleRoot.request(p.context) {
+                (p as SwitchPreferenceCompat).isChecked = true
+            }
+            false
+        }
+
+        // only offer these on a Settings build where the hooks matched (reported by the hook)
+        val matched = context?.getSharedPreferences("module_order", 0)?.getString("supported_on", null)
+        if (matched == null || matched != com.souleven.nothingos.hooks.ModuleSupport.stamp(requireContext())) {
+            listOf("list", "filter", "ui_menu", "long_press", "manager", "order").forEach {
+                findPreference<Preference>("pref_module_$it")?.isVisible = false
+            }
+        }
+
+        findPreference<Preference>("pref_module_order")?.setOnPreferenceClickListener {
+            val list = com.souleven.nothingos.hooks.ModuleOrderList(
+                MaterialAlertDialogBuilder(it.context).context, ContextCompat.getColor(it.context, R.color.menu_ink))
+            val dialog = MaterialAlertDialogBuilder(it.context)
+                .setTitle(R.string.module_order_title)
+                .setBackground(ContextCompat.getDrawable(it.context, R.drawable.dialog_background_solid))
+                .setView(list)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.module_order_reset, null)
+                .create()
+                .glass()
+            dialog.show()
+            dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)?.setOnClickListener { list.reset() }
+            true
+        }
+
         findPreference<SwitchPreferenceCompat>("pref_integrate_settings")?.setOnPreferenceChangeListener { _, newValue ->
             val enabled = newValue as Boolean
             val sp = preferenceManager.sharedPreferences
